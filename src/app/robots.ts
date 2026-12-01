@@ -6,7 +6,15 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/play", "/games", "/ranks", "/profile", "/admin"],
+      disallow: [
+        "/sign-in",
+        "/welcome",
+        "/play",
+        "/games",
+        "/ranks",
+        "/profile",
+        "/admin",
+      ],
     },
     sitemap: absoluteUrl("/sitemap.xml"),
   };

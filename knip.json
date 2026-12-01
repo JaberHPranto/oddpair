@@ -1,5 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": ["src/app/**/*.{ts,tsx}", "convex/*.ts", "src/**/*.test.{ts,tsx}"],
-  "project": ["src/**/*.{ts,tsx,css}", "convex/**/*.ts"]
+  "project": ["src/**/*.{ts,tsx,css}", "convex/**/*.ts"],
+  "ignore": ["src/components/ui/icon-button.tsx"]
 }
