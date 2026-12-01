@@ -10,6 +10,7 @@ export type ViewerState =
   | { status: "loading" }
   | { status: "signed-out" }
   | { status: "needs-onboarding" }
+  | { status: "guest"; viewer: Viewer }
   | { status: "ready"; viewer: Viewer };
 
 /** Where the signed-in person is in the account flow. */
@@ -23,7 +24,10 @@ export function useViewer(): ViewerState {
   if (!(isAuthenticated && viewer)) {
     return { status: "signed-out" };
   }
-  if (viewer.kind === "player" && !viewer.onboarded) {
+  if (viewer.kind === "guest") {
+    return { status: "guest", viewer };
+  }
+  if (!viewer.onboarded) {
     return { status: "needs-onboarding" };
   }
   return { status: "ready", viewer };

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { Sticker } from "@/components/ui/sticker";
 import { GoogleSignIn } from "./google-sign-in";
 
@@ -16,7 +17,9 @@ export default function SignInPage() {
           Google account.
         </p>
       </div>
-      <GoogleSignIn />
+      <Suspense>
+        <GoogleSignIn />
+      </Suspense>
       <p className="text-ink-muted max-w-[300px] text-xs font-semibold">
         Got an invite link? Open it to join as a guest, no account needed. By
         signing in you agree to our{" "}

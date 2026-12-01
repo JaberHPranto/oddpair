@@ -26,7 +26,7 @@ export const deleteStaleGuests = internalMutation({
   },
 });
 
-async function deleteGuest(ctx: MutationCtx, userId: Id<"users">) {
+export async function deleteGuest(ctx: MutationCtx, userId: Id<"users">) {
   const [sessions, accounts] = await Promise.all([
     ctx.db
       .query("authSessions")

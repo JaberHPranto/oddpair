@@ -2,6 +2,8 @@ import { ConvexError, v } from "convex/values";
 import { checkNickname, checkUsername } from "../src/features/accounts/names";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
 import { mutation, query } from "./_generated/server";
+import { deleteGuest } from "./guests";
+import { recordOnDuo } from "./lib/play";
 import { getViewer, requirePlayer, requireUser } from "./lib/viewer";
 import { vAvatarCharacter } from "./schema";
 
@@ -123,5 +125,88 @@ export const setGuestProfile = mutation({
       avatarCharacter: args.avatarCharacter,
     });
     return { nickname: check.value };
+  },
+});
+
+const CLAIM_TTL = 30 * 60 * 1000;
+
+/**
+ * Step 1 of "sign up to keep it": the guest asks for a one-time token right
+ * before going to Google. The browser holds it through the redirect.
+ */
+export const createGuestClaim = mutation({
+  args: {},
+  handler: async (ctx) => {
+    const user = await requireUser(ctx);
+    if (!user.isAnonymous) {
+      throw new ConvexError({ code: "NOT_A_GUEST" });
+    }
+    const token = crypto.randomUUID();
+    await ctx.db.insert("guestClaims", {
+      token,
+      guestId: user._id,
+      expiresAt: Date.now() + CLAIM_TTL,
+    });
+    return { token };
+  },
+});
+
+/**
+ * Step 2, after Google sign-in: moves the guest's games and moves into this
+ * account (new or existing) in one transaction, records finished games on
+ * duos, then deletes the guest. Safe to call twice: a used token is gone.
+ */
+export const claimGuest = mutation({
+  args: { token: v.string() },
+  handler: async (ctx, { token }) => {
+    const user = await requirePlayer(ctx);
+    const claim = await ctx.db
+      .query("guestClaims")
+      .withIndex("token", (q) => q.eq("token", token))
+      .unique();
+    if (!claim) {
+      return { moved: 0 };
+    }
+    await ctx.db.delete(claim._id);
+    const guest = await ctx.db.get(claim.guestId);
+    if (!guest?.isAnonymous || claim.expiresAt < Date.now()) {
+      return { moved: 0 };
+    }
+
+    const [asSeat0, asSeat1, moves] = await Promise.all([
+      ctx.db
+        .query("sessions")
+        .withIndex("seat0_status", (q) => q.eq("seat0", guest._id))
+        .collect(),
+      ctx.db
+        .query("sessions")
+        .withIndex("seat1_status", (q) => q.eq("seat1", guest._id))
+        .collect(),
+      ctx.db
+        .query("moves")
+        .withIndex("userId", (q) => q.eq("userId", guest._id))
+        .collect(),
+    ]);
+
+    const updated = await Promise.all([
+      ...asSeat0.map(async (session) => {
+        await ctx.db.patch(session._id, { seat0: user._id });
+        return { ...session, seat0: user._id };
+      }),
+      ...asSeat1.map(async (session) => {
+        await ctx.db.patch(session._id, { seat1: user._id });
+        return { ...session, seat1: user._id };
+      }),
+    ]);
+    await Promise.all(
+      moves.map((move) => ctx.db.patch(move._id, { userId: user._id }))
+    );
+    await Promise.all(
+      updated
+        .filter((session) => session.status === "finished")
+        .map((session) => recordOnDuo(ctx, session))
+    );
+    await deleteGuest(ctx, guest._id);
+    return { moved: updated.length };
   },
 });
