@@ -1,6 +1,6 @@
 # OddPair — Milestones & Checklist
 
-Source of truth for build progress. Spec: *Couple Games Platform — Product Spec (SRS)*.
+Source of truth for build progress. Spec: _Couple Games Platform — Product Spec (SRS)_.
 Tick items as they land (`- [x]`). Each milestone ends with a demo-able build.
 
 **Legend:** 🔒 server-side enforcement required · 🧪 needs tests · 📱 check on iPhone + Android
@@ -11,19 +11,20 @@ Tick items as they land (`- [x]`). Each milestone ends with a demo-able build.
 
 Goal: an empty but deployable app with tooling, CI and the design system in place.
 
-- [ ] Next.js (App Router) + TypeScript strict, single repo with pnpm (no monorepo)
-- [ ] Route groups: `src/app/(public)/` (landing, legal, `j/[code]`, `s/[id]`), `src/app/(app)/` (client-rendered app), `src/app/admin/`
+- [x] Next.js (App Router) + TypeScript strict, single repo with pnpm (no monorepo)
+- [x] Route groups: `src/app/(public)/` (landing, legal, `j/[code]`, `s/[id]`), `src/app/(app)/` (client-rendered app), `src/app/admin/`
 - [ ] Feature folders: `src/features/<feature>/`, game rules in `src/features/games/<id>/engine.ts`, AI logic in `src/lib/ai/`, `convex/` at repo root
-- [ ] Ultracite/Biome, Lefthook, commitlint, Knip
+- [x] Ultracite/Biome, Lefthook, commitlint, Knip
 - [ ] Convex project (dev + prod deployments), env vars documented in `.env.example`
 - [ ] Convex env vars: `OPENROUTER_API_KEY`, Google OAuth credentials, VAPID keys, `SUPER_USER_EMAIL`
-- [ ] `NEXT_PUBLIC_SITE_URL` (starts as `https://oddpair.vercel.app`); one `siteUrl()` helper used for invite links, QR codes, OG images, sitemap and OAuth redirects — no hard-coded domains 🧪
-- [ ] CI (GitHub Actions): lint, typecheck, unit tests, Knip on every PR
+- [x] `NEXT_PUBLIC_SITE_URL` (starts as `https://oddpair.vercel.app`); one `siteUrl()` helper used for invite links, QR codes, OG images, sitemap and OAuth redirects — no hard-coded domains 🧪
+- [x] CI (GitHub Actions): lint, typecheck, unit tests, Knip on every PR
 - [ ] Vercel project with preview deploys per PR; Convex deploy wired into the Vercel build
-- [ ] Design tokens: palette, Bowlby One / Unbounded / Outfit, 3 px borders, hard shadows, radii
-- [ ] Base components: Button, IconButton, Card, Pill, Chip, Toggle, PillTabBar, Sticker, Starburst, ProgressBar
-- [ ] Asset pipeline: stickers + illustrations exported to WebP, app icon set (192/512/maskable)
-- [ ] Sound kit placeholder + `useSound` / `useHaptics` hooks (respect toggles + reduced motion)
+- [x] Design tokens: palette, Bowlby One / Unbounded / Outfit, 3 px borders, hard shadows, radii
+- [x] Base components: Button, IconButton, Card, Pill, Chip, Toggle, PillTabBar, Sticker, Starburst, ProgressBar
+- [x] Asset pipeline: stickers + illustrations exported to WebP, app icon (512) + Apple touch icon (manifest icons land with the PWA work in M8)
+- [x] Haptics helper (`vibrate`) with patterns, off switch and iOS no-op
+- [ ] Sound kit + `useSound` (needs the sound files)
 
 ## M1 · Accounts, guests & roles
 
