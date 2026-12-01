@@ -1,0 +1,213 @@
+# OddPair — Milestones & Checklist
+
+Source of truth for build progress. Spec: *Couple Games Platform — Product Spec (SRS)*.
+Tick items as they land (`- [x]`). Each milestone ends with a demo-able build.
+
+**Legend:** 🔒 server-side enforcement required · 🧪 needs tests · 📱 check on iPhone + Android
+
+---
+
+## M0 · Foundations
+
+Goal: an empty but deployable app with tooling, CI and the design system in place.
+
+- [ ] Next.js (App Router) + TypeScript strict, single repo with pnpm (no monorepo)
+- [ ] Route groups: `src/app/(public)/` (landing, legal, `j/[code]`, `s/[id]`), `src/app/(app)/` (client-rendered app), `src/app/admin/`
+- [ ] Feature folders: `src/features/<feature>/`, game rules in `src/features/games/<id>/engine.ts`, AI logic in `src/lib/ai/`, `convex/` at repo root
+- [ ] Ultracite/Biome, Lefthook, commitlint, Knip
+- [ ] Convex project (dev + prod deployments), env vars documented in `.env.example`
+- [ ] Convex env vars: `OPENROUTER_API_KEY`, Google OAuth credentials, VAPID keys, `SUPER_USER_EMAIL`
+- [ ] `NEXT_PUBLIC_SITE_URL` (starts as `https://oddpair.vercel.app`); one `siteUrl()` helper used for invite links, QR codes, OG images, sitemap and OAuth redirects — no hard-coded domains 🧪
+- [ ] CI (GitHub Actions): lint, typecheck, unit tests, Knip on every PR
+- [ ] Vercel project with preview deploys per PR; Convex deploy wired into the Vercel build
+- [ ] Design tokens: palette, Bowlby One / Unbounded / Outfit, 3 px borders, hard shadows, radii
+- [ ] Base components: Button, IconButton, Card, Pill, Chip, Toggle, PillTabBar, Sticker, Starburst, ProgressBar
+- [ ] Asset pipeline: stickers + illustrations exported to WebP, app icon set (192/512/maskable)
+- [ ] Sound kit placeholder + `useSound` / `useHaptics` hooks (respect toggles + reduced motion)
+
+## M1 · Accounts, guests & roles
+
+Goal: anyone can sign in with Google; invited people can play as guests.
+
+- [ ] Convex Auth: Google provider for users, Anonymous provider for guests
+- [ ] Roles: superuser, user, suspended; super user set from `SUPER_USER_EMAIL` 🔒
+- [ ] Guest sessions: nickname + avatar, limited to the game they were invited to (and rematches) 🔒 🧪
+- [ ] Guest → Google upgrade merges the guest's games, duo and highlights into the new account 🧪
+- [ ] Guest data cleanup after 7 days (scheduled job)
+- [ ] Shared guards: `requireUser`, `requireNotGuest`, `requireRole`, `requireDuoMember`, `requireSessionPlayer` 🔒 🧪
+- [ ] Onboarding after Google sign-in: unique username (3–15 chars, a–z 0–9 _), avatar character picker, 13+ checkbox, terms acceptance 🔒 🧪
+- [ ] Never expose Google name, email or photo to other players (queries return username + avatar only) 🔒 🧪
+- [ ] Accounts keyed to the Google account's permanent ID (OAuth `sub`) via Convex Auth, never the email; same Google account on any device = same user 🔒 🧪
+- [ ] All tables reference the internal user ID; no data keyed by email 🔒
+- [ ] Onboarding saved to the account on first sign-in; abandoned onboarding resumes, never creates a second account 🧪
+- [ ] Guest upgrade into an existing Google account merges data into it in one transaction 🧪
+- [ ] Minimal profanity word list for usernames, guest nicknames and reaction text 🧪
+- [ ] Screens: Splash, Sign in, Choose username & character
+- [ ] Sign-in rate limits 🔒
+- [ ] Check Google consent screen domain (custom domain needs Convex Pro)
+
+## M2 · Game shell, invites & duos
+
+Goal: start any game, invite one person, play, see who won.
+
+- [ ] Game module interface: meta, modes, config schema, `initState`, `applyMove`, `isFinished`, `score`
+- [ ] Engines as pure TS (no React/Convex imports), shared by client (preview) and Convex (authority) 🧪
+- [ ] Tables: `games`, `gameConfigs`, `gameInvites`, `sessions`, `moves`, `duos`, `presence`
+- [ ] Game invites: link `/j/<code>`, 6-char code, QR; one seat; expires after 24 h or on start 🔒 🧪
+- [ ] Invite join page: signed-in users join directly; others choose Google or Play as guest
+- [ ] + button sheet: Start a game / Join with code; "Have a code?" link on Home
+- [ ] Join with code screen: 6 boxes (no O/0, I/1), paste, scan QR; invalid/expired code errors 🔒 🧪
+- [ ] Game setup "Play with" step: your duos (online status) + "Invite someone new"
+- [ ] Direct challenges to duos: push + Home challenge card with Accept / Decline; expire after 24 h (live: 10 min) 🔒 🧪
+- [ ] Play again / rematch re-challenges the same player with the same settings
+- [ ] Duos: created when two logged-in players finish a game together; many duos per user 🧪
+- [ ] Mode: Together (one phone) with hand-over screen hiding secrets
+- [ ] Mode: Duo live (two phones) via reactive queries 📱
+- [ ] Mode: Duo async with turn push + expiry via scheduler
+- [ ] Secrets stored server-side only, revealed at game end 🔒 🧪
+- [ ] Seeded randomness per session (replayable)
+- [ ] Presence heartbeat (online / in session / typing)
+- [ ] Live session score on every game screen; series score across rematches ("Best of 3: 2–1") 🧪
+- [ ] Screens: Game setup (mode, options, invite), Lobby, Result (winner, round breakdown, rematch, save highlight)
+- [ ] 5-tab bar: Home · Games · New game (raised centre) · Ranks · Profile
+- [ ] Favorites: star/pin games per user, drag to reorder
+
+## M3 · Phase 1 games (rule-based)
+
+Goal: 9 rule-based launch games playable end to end. Each game = engine + tests + UI + config defaults.
+
+- [ ] Code Breaker (digits 3–5, repeats toggle, per-digit marks) 🧪
+- [ ] Higher or Lower (range config, auto hints, role swap) 🧪
+- [ ] Word Chain (compound/phrase list, accept/challenge, turn timer) 🧪
+- [ ] This or That (prompt deck, agreement reveal) 🧪
+- [ ] How Well Do You Know Me (answer + guess rounds; Couple: both logged in) 🧪
+- [ ] Daily Question (per duo, one prompt/day, unlock when both answer, journal) 🧪
+- [ ] Crazy Eights Duo (deck, shedding rules, custom deck art) 🧪
+- [ ] Memory Match (board sizes, themed card sets) 🧪
+- [ ] Couple Trivia (curated packs, head-to-head scoring) 🧪
+- [ ] Bundled English word list + super-user custom words
+
+## M4 · Social layer
+
+Goal: the parts that make each duo feel like theirs.
+
+- [ ] Reactions: sticker tray (Quick reactions + Duo + Mood packs), pop-over animation + sound + haptic
+- [ ] Reaction rate limit (10 per 30 s) 🔒
+- [ ] Duo page: head-to-head totals, per-game wins, streaks, recent games + replay, highlights, Daily Question journal 🔒
+- [ ] Highlights: "Save this moment" on the result screen (board, drawing, answer, story) 🔒
+- [ ] Global leaderboard (Ranks): registered users only; win 3 / draw 1 / loss 0; leaving early = loss 🔒 🧪
+- [ ] Anti-farming: only games where both players are registered count; max 5 counted games per opponent per day 🔒 🧪
+- [ ] Leaderboard views: This month (resets on the 1st) + All time, per-game filter, top 50 + your rank pinned 🧪
+- [ ] "Show me on leaderboards" toggle in Profile
+- [ ] Personal stats across duos on Profile
+- [ ] Web Push (VAPID, Node action): your turn, invite joined, daily question, reactions 📱
+- [ ] Quiet hours per user
+- [ ] Profile & settings: avatar, your duos, stats, sound/haptics/music toggles, leaderboard visibility, export data, delete account, sign out
+
+## M5 · Credits & AI
+
+Goal: AI games on a monthly credit allowance that can't run up the bill.
+
+- [ ] Tables: `creditBalances`, `creditLedger` (append-only), `aiCalls`
+- [ ] Monthly allowance: 20 credits per user, reset on the 1st at 00:00 Asia/Dhaka, no rollover (scheduled job) 🧪
+- [ ] Bonus credits: never expire, spent after monthly; granted by super user (console + DB script) 🔒 🧪
+- [ ] Per-game credit costs in config (Story Spark start 2, turn 1; others per spec)
+- [ ] `src/lib/ai/`: framework-agnostic OpenRouter client, prompts, cost maths, output checks 🧪
+- [ ] Test DeepSeek and GLM on Story Spark prompts (quality, speed, cost per turn); pick the default model
+- [ ] `ai.request` mutation: logged-in host only (no guests), not suspended, game AI on, kill switch, rate limit, global backstop, enough credits → deduct + schedule 🔒 🧪
+- [ ] Host pays; the other player (user or guest) is never charged 🔒 🧪
+- [ ] `ai.run` internal action calls OpenRouter (key in Convex env only; clients can't call it) 🔒
+- [ ] `ai.settle` internal mutation: record tokens + USD cost; refund credits on failure or moderation block 🧪
+- [ ] Global AI budget ($5/month): track total USD spend per month from `aiCalls` 🔒 🧪
+- [ ] Budget used up → AI games disabled app-wide until the 1st (00:00 Asia/Dhaka): `ai.request` refuses without charging, AI game cards show "resting until <date>", in-progress AI sessions end with a friendly message 🔒 🧪
+- [ ] Monthly job re-enables AI games on reset; alerts to super user at 50/80/100%
+- [ ] Credit limit set on the OpenRouter key itself as an outside hard stop
+- [ ] Input limits, output moderation, schema validation; flagged output → review queue
+- [ ] Credit balance in the UI; "not enough credits" and "log in to play AI games" states
+- [ ] Response cache (game + prompt hash) where safe
+- [ ] Story Spark: chunked text to Convex so both phones see it live; character-led choices; save as highlight 📱
+
+## M6 · Admin console (desktop-first)
+
+Goal: run the app without touching code.
+
+- [ ] Super-user-only route + server checks on every admin function; audit log entry per change 🔒
+- [ ] Overview: AI spend vs backstop, credits spent, sign-ups, invites sent vs joined, active duos
+- [ ] Users: search, view duos and activity, suspend, revoke sessions, delete
+- [ ] Credits: balances and ledger per user, grant/remove bonus credits (incl. self), default monthly allowance
+- [ ] AI cost monitoring: by game, model; tokens in/out; cost per credit; kill switch
+- [ ] Games & config: enable/disable, schema-driven config editor (incl. credit costs) with rollback
+- [ ] Questions & content: CRUD, tags, Couple flag, CSV/JSON import/export, sticker packs
+- [ ] Rate limits & abuse: edit limits, blocked requests, moderation review queue, new-account signals
+- [ ] Feature flags: boolean / percentage, target by role or user
+- [ ] Announcements: markdown + image, audience, schedule, pin
+
+## M7 · Public site, SEO & sharing
+
+Goal: people find OddPair, and shared links look great in chat apps.
+
+- [ ] Landing page: hero with fox & rabbit, how it works (pick, invite, play), game list, screenshots, CTA
+- [ ] About, privacy and terms pages
+- [ ] Metadata API on every public route: title, description, canonical, Open Graph, Twitter card
+- [ ] `next/og` preview images for invite links ("Pranto challenged you to Code Breaker")
+- [ ] Share cards `/s/<id>`: public result page + preview image ("Rizu beat Pranto 3–2"), opt-in per game 🔒
+- [ ] `sitemap.xml`, `robots.txt`; app and admin routes `noindex`
+- [ ] Structured data (`WebApplication`) on the landing page
+- [ ] Test previews in WhatsApp, Messenger, Instagram DMs and X 📱
+
+## M8 · PWA polish & launch
+
+Goal: installed on phones and used by real duos.
+
+- [ ] Serwist: manifest, icons, splash, theme colour; installable on iOS + Android 📱
+- [ ] Offline shell + cached engines/assets; Together mode fully offline, syncs after
+- [ ] "New version, tap to refresh" banner (no reload mid-game)
+- [ ] What's new sheet from announcements
+- [ ] Empty states (no games, no duos, not ranked yet) and offline states
+- [ ] Accessibility pass: contrast AA, 44 px targets, labels on icon buttons
+- [ ] Performance: landing LCP < 2.5 s on 4G, live move < 300 ms
+- [ ] Playwright e2e: sign in → invite → guest joins → Code Breaker → result → sign up to keep it
+- [ ] Playwright e2e: start Story Spark → credits deducted → failure refunds
+- [ ] Security review: auth guards, guest scope, credit ledger, CSP/headers, secrets, upload checks
+- [ ] Production deploy 🎉
+
+---
+
+## Phase 2 · More games & depth
+
+- [ ] Secret Word Duel
+- [ ] First & Last
+- [ ] Hangman Duo
+- [ ] Truth or Dare: Couples (sweet + funny deck)
+- [ ] Love Language Quiz
+- [ ] Doodle Guess (canvas + stroke sync)
+- [ ] Draw Together
+- [ ] Connect Four
+- [ ] Dots and Boxes
+- [ ] Battleship Hearts
+- [ ] Speed Tap / Reflex
+- [ ] Sliding / Jigsaw Photo Puzzle
+- [ ] Characters: outfits + milestone unlocks
+- [ ] Memories extras: photo uploads, "On this day", memory export
+- [ ] Paid credit packs (if needed)
+- [ ] Product analytics (invites sent vs joined, duo return rate)
+- [ ] Custom domain (env + Google OAuth update only)
+
+## Phase 3 · AI expansion
+
+- [ ] AI Trivia Generator (cached packs)
+- [ ] Emoji Riddle
+- [ ] AI Date Night Planner
+- [ ] Two Truths and a Lie (AI host)
+- [ ] Debate Club
+- [ ] Spot the Difference
+- [ ] Simon Says Sequence
+
+---
+
+## Definition of done (every item)
+
+- Works on iPhone Safari (installed PWA) and Android Chrome
+- Server enforces every permission and credit rule the UI implies
+- Engine logic covered by unit tests; no `any`, no Knip warnings
+- Matches the final design (OddPair canvas · Final style)
