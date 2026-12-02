@@ -40,13 +40,21 @@ export function getSiteUrl(
   return parseSiteUrl(raw);
 }
 
+const LEADING_SEPARATORS = /^[/\\]+/u;
+
 /** Absolute URL for a path on this site, e.g. `absoluteUrl("/play")`. */
 export function absoluteUrl(
   path = "/",
   raw: string | undefined = process.env.NEXT_PUBLIC_SITE_URL
 ): string {
-  const normalised = path.startsWith("/") ? path : `/${path}`;
-  return new URL(normalised, getSiteUrl(raw)).toString();
+  // Collapse leading slashes/backslashes so "//evil.example" stays a path.
+  const normalised = `/${path.replace(LEADING_SEPARATORS, "")}`;
+  const site = getSiteUrl(raw);
+  const url = new URL(normalised, site);
+  if (url.origin !== site.origin) {
+    throw new Error(`Path resolves outside the site: ${path}`);
+  }
+  return url.toString();
 }
 
 const INVITE_CODE = /^[A-HJ-NP-Z2-9]{6}$/u;
