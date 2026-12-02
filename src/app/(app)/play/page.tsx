@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/card";
 import { Chip, Pill } from "@/components/ui/chip";
 import { Starburst } from "@/components/ui/starburst";
 import { Sticker } from "@/components/ui/sticker";
+import { HomeSection } from "@/features/home/home-section";
 
 export const metadata: Metadata = { title: "Home" };
 
@@ -38,36 +39,44 @@ export default function PlayPage() {
         />
       </header>
 
-      <Card
-        className="relative mt-2 flex flex-col gap-3 p-4"
-        shadow="lg"
-        tone="grape"
-      >
-        <div className="flex gap-3">
-          <div className="flex flex-1 flex-col gap-1">
-            <span className="text-[11px] font-extrabold tracking-[0.15em]">
-              TONIGHT&apos;S DUEL
-            </span>
-            <span className="font-heading text-[22px] leading-tight font-extrabold">
-              Code
-              <br />
-              Breaker
-            </span>
-            <Pill className="self-start" tone="paper">
-              Round 2
-            </Pill>
-          </div>
-          <Sticker className="-mt-1.5 -mr-1.5" name="duo-faceoff" size={136} />
-        </div>
-        <Button block size="lg">
-          Continue game
-        </Button>
-        <Starburst
-          className="absolute -top-7 left-32 -rotate-12"
-          lines={["YOUR", "TURN!"]}
-          tone="sky"
-        />
-      </Card>
+      <HomeSection
+        preview={
+          <Card
+            className="relative mt-2 flex flex-col gap-3 p-4"
+            shadow="lg"
+            tone="grape"
+          >
+            <div className="flex gap-3">
+              <div className="flex flex-1 flex-col gap-1">
+                <span className="text-[11px] font-extrabold tracking-[0.15em]">
+                  TONIGHT&apos;S DUEL
+                </span>
+                <span className="font-heading text-[22px] leading-tight font-extrabold">
+                  Code
+                  <br />
+                  Breaker
+                </span>
+                <Pill className="self-start" tone="paper">
+                  Round 2
+                </Pill>
+              </div>
+              <Sticker
+                className="-mt-1.5 -mr-1.5"
+                name="duo-faceoff"
+                size={136}
+              />
+            </div>
+            <Button block size="lg">
+              Continue game
+            </Button>
+            <Starburst
+              className="absolute -top-7 left-32 -rotate-12"
+              lines={["YOUR", "TURN!"]}
+              tone="sky"
+            />
+          </Card>
+        }
+      />
 
       <div className="flex gap-2 overflow-x-auto pb-1">
         {CATEGORIES.map((category, index) => (

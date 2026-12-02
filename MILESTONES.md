@@ -7,6 +7,17 @@ Tick items as they land (`- [x]`). Each milestone ends with a demo-able build.
 
 ---
 
+## Waiting on Pranto (owner tasks)
+
+These need your accounts, so they can't be done from the repo:
+
+- [ ] Create the Convex project: `npx convex dev` (regenerates `convex/_generated`, which is currently generated offline)
+- [ ] Set up Convex Auth keys: `npx @convex-dev/auth` (sets `JWT_PRIVATE_KEY`, `JWKS`, `SITE_URL`)
+- [ ] Google Cloud OAuth client; redirect URI `https://<deployment>.convex.site/api/auth/callback/google`
+- [ ] Convex env vars: `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`, `SUPER_USER_EMAIL`, later `OPENROUTER_API_KEY`, VAPID keys
+- [ ] Import the repo into Vercel; set `NEXT_PUBLIC_SITE_URL=https://oddpair.vercel.app` and `NEXT_PUBLIC_CONVEX_URL`
+- [ ] Listen to `public/sounds` and say if any sound should change
+
 ## M0 · Foundations
 
 Goal: an empty but deployable app with tooling, CI and the design system in place.
@@ -24,26 +35,28 @@ Goal: an empty but deployable app with tooling, CI and the design system in plac
 - [x] Base components: Button, IconButton, Card, Pill, Chip, Toggle, PillTabBar, Sticker, Starburst, ProgressBar
 - [x] Asset pipeline: stickers + illustrations exported to WebP, app icon (512) + Apple touch icon (manifest icons land with the PWA work in M8)
 - [x] Haptics helper (`vibrate`) with patterns, off switch and iOS no-op
-- [ ] Sound kit + `useSound` (needs the sound files)
+- [x] Sound kit: original synthesized SFX + music loop (`scripts/audio`), `playSound` / `startMusic`
 
 ## M1 · Accounts, guests & roles
 
 Goal: anyone can sign in with Google; invited people can play as guests.
 
-- [ ] Convex Auth: Google provider for users, Anonymous provider for guests
-- [ ] Roles: superuser, user, suspended; super user set from `SUPER_USER_EMAIL` 🔒
-- [ ] Guest sessions: nickname + avatar, limited to the game they were invited to (and rematches) 🔒 🧪
-- [ ] Guest → Google upgrade merges the guest's games, duo and highlights into the new account 🧪
-- [ ] Guest data cleanup after 7 days (scheduled job)
-- [ ] Shared guards: `requireUser`, `requireNotGuest`, `requireRole`, `requireDuoMember`, `requireSessionPlayer` 🔒 🧪
-- [ ] Onboarding after Google sign-in: unique username (3–15 chars, a–z 0–9 _), avatar character picker, 13+ checkbox, terms acceptance 🔒 🧪
-- [ ] Never expose Google name, email or photo to other players (queries return username + avatar only) 🔒 🧪
-- [ ] Accounts keyed to the Google account's permanent ID (OAuth `sub`) via Convex Auth, never the email; same Google account on any device = same user 🔒 🧪
-- [ ] All tables reference the internal user ID; no data keyed by email 🔒
-- [ ] Onboarding saved to the account on first sign-in; abandoned onboarding resumes, never creates a second account 🧪
-- [ ] Guest upgrade into an existing Google account merges data into it in one transaction 🧪
-- [ ] Minimal profanity word list for usernames, guest nicknames and reaction text 🧪
-- [ ] Screens: Splash, Sign in, Choose username & character
+- [x] Convex Auth: Google provider for users, Anonymous provider for guests
+- [x] Roles: superuser, user, suspended; super user set from `SUPER_USER_EMAIL` 🔒
+- [x] Guest sessions: nickname + avatar, limited to the game they were invited to (and rematches) 🔒 🧪
+- [x] Guest → Google upgrade merges the guest's games, duo and highlights into the new account 🧪
+- [x] Guest data cleanup after 7 days (scheduled job)
+- [x] Shared guards: `requireUser`, `requirePlayer` (not guest), `requireOnboardedPlayer`, `requireSuperUser` 🔒 🧪
+- [x] Game guards: `requireSessionPlayer` (+ duo check on challenges) 🔒 🧪
+- [x] Onboarding after Google sign-in: unique username (3–15 chars, a–z 0–9 _), avatar character picker, 13+ checkbox, terms acceptance 🔒 🧪
+- [x] Never expose Google name, email or photo to other players (queries return username + avatar only) 🔒 🧪
+- [x] Accounts keyed to the Google account's permanent ID (OAuth `sub`) via Convex Auth, never the email; same Google account on any device = same user 🔒 🧪
+- [x] All tables reference the internal user ID; no data keyed by email 🔒
+- [x] Onboarding saved to the account on first sign-in; abandoned onboarding resumes, never creates a second account 🧪
+- [x] Guest upgrade into an existing Google account merges data into it in one transaction 🧪
+- [x] Minimal profanity word list for usernames, guest nicknames and reaction text 🧪
+- [x] Screens: Sign in, Choose username & character, Terms, Privacy
+- [ ] Splash screen (lands with the PWA manifest in M8)
 - [ ] Sign-in rate limits 🔒
 - [ ] Check Google consent screen domain (custom domain needs Convex Pro)
 
@@ -51,33 +64,33 @@ Goal: anyone can sign in with Google; invited people can play as guests.
 
 Goal: start any game, invite one person, play, see who won.
 
-- [ ] Game module interface: meta, modes, config schema, `initState`, `applyMove`, `isFinished`, `score`
-- [ ] Engines as pure TS (no React/Convex imports), shared by client (preview) and Convex (authority) 🧪
-- [ ] Tables: `games`, `gameConfigs`, `gameInvites`, `sessions`, `moves`, `duos`, `presence`
-- [ ] Game invites: link `/j/<code>`, 6-char code, QR; one seat; expires after 24 h or on start 🔒 🧪
-- [ ] Invite join page: signed-in users join directly; others choose Google or Play as guest
-- [ ] + button sheet: Start a game / Join with code; "Have a code?" link on Home
-- [ ] Join with code screen: 6 boxes (no O/0, I/1), paste, scan QR; invalid/expired code errors 🔒 🧪
-- [ ] Game setup "Play with" step: your duos (online status) + "Invite someone new"
-- [ ] Direct challenges to duos: push + Home challenge card with Accept / Decline; expire after 24 h (live: 10 min) 🔒 🧪
-- [ ] Play again / rematch re-challenges the same player with the same settings
-- [ ] Duos: created when two logged-in players finish a game together; many duos per user 🧪
-- [ ] Mode: Together (one phone) with hand-over screen hiding secrets
-- [ ] Mode: Duo live (two phones) via reactive queries 📱
-- [ ] Mode: Duo async with turn push + expiry via scheduler
-- [ ] Secrets stored server-side only, revealed at game end 🔒 🧪
-- [ ] Seeded randomness per session (replayable)
-- [ ] Presence heartbeat (online / in session / typing)
-- [ ] Live session score on every game screen; series score across rematches ("Best of 3: 2–1") 🧪
-- [ ] Screens: Game setup (mode, options, invite), Lobby, Result (winner, round breakdown, rematch, save highlight)
-- [ ] 5-tab bar: Home · Games · New game (raised centre) · Ranks · Profile
-- [ ] Favorites: star/pin games per user, drag to reorder
+- [x] Game module interface: meta, modes, config schema, `initState`, `applyMove`, `isFinished`, `score`
+- [x] Engines as pure TS (no React/Convex imports), shared by client (preview) and Convex (authority) 🧪
+- [x] Tables: `games`, `gameConfigs`, `gameInvites`, `sessions`, `moves`, `duos`, `presence`
+- [x] Game invites: link `/j/<code>`, 6-char code, QR; one seat; expires after 24 h or on start 🔒 🧪
+- [x] Invite join page: signed-in users join directly; others choose Google or Play as guest
+- [x] + button sheet: Start a game / Join with code; "Have a code?" link on Home
+- [x] Join with code screen: 6 boxes (no O/0, I/1), paste, scan QR; invalid/expired code errors 🔒 🧪
+- [x] Game setup "Play with" step: your duos (online status) + "Invite someone new"
+- [x] Direct challenges to duos: Home challenge card with Accept / Decline; expire after 24 h (live: 10 min) 🔒 🧪 (push lands in M4)
+- [x] Play again / rematch re-challenges the same player with the same settings
+- [x] Duos: created when two logged-in players finish a game together; many duos per user 🧪
+- [x] Mode: Together (one phone) with hand-over screen hiding secrets
+- [x] Mode: Duo live (two phones) via reactive queries 📱
+- [x] Mode: Duo async with 48 h turn expiry via scheduler (turn push lands in M4)
+- [x] Secrets stored server-side only, revealed at game end 🔒 🧪
+- [x] Seeded randomness per session (replayable)
+- [x] Presence heartbeat (online / in session / typing)
+- [x] Live session score on every game screen; series score across rematches ("Best of 3: 2–1") 🧪
+- [x] Screens: Game setup (mode, options, invite), Lobby, Result (winner, round breakdown, rematch); "save highlight" lands in M4
+- [x] 5-tab bar: Home · Games · New game (raised centre) · Ranks · Profile
+- [x] Favorites: star/pin games per user, drag to reorder
 
 ## M3 · Phase 1 games (rule-based)
 
 Goal: 9 rule-based launch games playable end to end. Each game = engine + tests + UI + config defaults.
 
-- [ ] Code Breaker (digits 3–5, repeats toggle, per-digit marks) 🧪
+- [x] Code Breaker (digits 3–5, repeats toggle, per-digit marks) 🧪 — built in M2 as the reference game
 - [ ] Higher or Lower (range config, auto hints, role swap) 🧪
 - [ ] Word Chain (compound/phrase list, accept/challenge, turn timer) 🧪
 - [ ] This or That (prompt deck, agreement reveal) 🧪

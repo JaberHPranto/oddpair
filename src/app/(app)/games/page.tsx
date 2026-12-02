@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { ComingSoon } from "../coming-soon";
+import { GameLibrary } from "@/features/games/ui/game-library";
 
 export const metadata: Metadata = { title: "Games" };
 
 export default function GamesPage() {
-  return <ComingSoon milestone="M2" sticker="duo-gaming" title="GAMES" />;
+  return <GameLibrary />;
 }
