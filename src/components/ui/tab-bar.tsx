@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { vibrate } from "@/lib/feedback/haptics";
+import { NewGameButton } from "./tab-bar-new-game";
 
 interface Tab {
   href: Route;
@@ -103,25 +104,7 @@ export function TabBar() {
       {LEFT_TABS.map((tab) => (
         <TabLink active={isActive(tab.href)} key={tab.href} tab={tab} />
       ))}
-      <Link
-        aria-label="New game"
-        className="border-ink bg-sun -mt-[30px] flex size-16 items-center justify-center rounded-full border-3 shadow-[0_0_0_4px_var(--color-paper)]"
-        href="/games"
-        onClick={tapFeedback}
-      >
-        <svg
-          aria-hidden="true"
-          fill="none"
-          height="26"
-          stroke="currentColor"
-          strokeLinecap="round"
-          strokeWidth="3.5"
-          viewBox="0 0 24 24"
-          width="26"
-        >
-          <path d="M12 5v14M5 12h14" />
-        </svg>
-      </Link>
+      <NewGameButton />
       {RIGHT_TABS.map((tab) => (
         <TabLink active={isActive(tab.href)} key={tab.href} tab={tab} />
       ))}

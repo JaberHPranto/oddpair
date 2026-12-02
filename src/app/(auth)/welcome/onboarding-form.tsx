@@ -3,7 +3,7 @@
 import { useMutation, useQuery } from "convex/react";
 import { ConvexError } from "convex/values";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import type { ChangeEvent, FormEvent } from "react";
 import { useCallback, useEffect, useState } from "react";
 import { hasBackend } from "@/components/providers/convex-provider";
@@ -17,6 +17,7 @@ import {
 import { describeNameProblem, USERNAME_MAX } from "@/features/accounts/names";
 import { useViewer } from "@/features/accounts/use-viewer";
 import { cn } from "@/lib/cn";
+import { safeNext } from "@/lib/safe-next";
 import { api } from "../../../../convex/_generated/api";
 
 function useDebounced<T>(value: T, ms: number): T {
@@ -72,6 +73,7 @@ function errorMessage(error: unknown): string {
 function Form() {
   const router = useRouter();
   const state = useViewer();
+  const next = safeNext(useSearchParams().get("next"));
   const complete = useMutation(api.users.completeOnboarding);
   const [username, setUsername] = useState("");
   const [character, setCharacter] = useState<AvatarCharacterId>("fox");
@@ -84,9 +86,9 @@ function Form() {
     if (state.status === "signed-out") {
       router.replace("/sign-in");
     } else if (state.status === "ready") {
-      router.replace("/play");
+      router.replace(next);
     }
-  }, [state.status, router]);
+  }, [state.status, router, next]);
 
   const onSubmit = useCallback(
     async (event: FormEvent) => {
@@ -100,13 +102,13 @@ function Form() {
           ageConfirmed,
           termsAccepted,
         });
-        router.replace("/play");
+        router.replace(next);
       } catch (caught) {
         setError(errorMessage(caught));
         setPending(false);
       }
     },
-    [complete, username, character, ageConfirmed, termsAccepted, router]
+    [complete, username, character, ageConfirmed, termsAccepted, router, next]
   );
   const onUsername = useCallback(
     (event: ChangeEvent<HTMLInputElement>) =>

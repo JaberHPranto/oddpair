@@ -1,6 +1,6 @@
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { ConvexError } from "convex/values";
-import type { Doc } from "../_generated/dataModel";
+import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
 
 type Ctx = QueryCtx | MutationCtx;
@@ -63,4 +63,20 @@ export function toPublicProfile(user: Doc<"users">) {
       : (user.username ?? null),
     avatarCharacter: user.avatarCharacter ?? null,
   };
+}
+
+/** For queries that should quietly return nothing to non-players. */
+export async function requireSessionPlayerOrNull(
+  ctx: Ctx,
+  sessionId: Id<"sessions">
+) {
+  const user = await getViewer(ctx);
+  const session = await ctx.db.get(sessionId);
+  if (
+    !(user && session) ||
+    (session.seat0 !== user._id && session.seat1 !== user._id)
+  ) {
+    return null;
+  }
+  return { session, userId: user._id };
 }

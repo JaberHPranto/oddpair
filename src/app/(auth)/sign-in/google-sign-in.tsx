@@ -1,11 +1,13 @@
 "use client";
 
 import { useAuthActions } from "@convex-dev/auth/react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { hasBackend } from "@/components/providers/convex-provider";
 import { Button } from "@/components/ui/button";
+import { UpgradeButton } from "@/features/accounts/upgrade-button";
 import { useViewer } from "@/features/accounts/use-viewer";
+import { safeNext } from "@/lib/safe-next";
 
 function GoogleMark() {
   return (
@@ -34,24 +36,31 @@ function SignInButton() {
   const { signIn } = useAuthActions();
   const state = useViewer();
   const router = useRouter();
+  const next = safeNext(useSearchParams().get("next"));
   const [pending, setPending] = useState(false);
 
   useEffect(() => {
     if (state.status === "ready") {
-      router.replace("/play");
+      router.replace(next);
     } else if (state.status === "needs-onboarding") {
-      router.replace("/welcome");
+      router.replace(`/welcome?next=${encodeURIComponent(next)}`);
     }
-  }, [state.status, router]);
+  }, [state.status, router, next]);
 
   const onClick = useCallback(async () => {
     setPending(true);
     try {
-      await signIn("google", { redirectTo: "/welcome" });
+      await signIn("google", {
+        redirectTo: `/welcome?next=${encodeURIComponent(next)}`,
+      });
     } catch {
       setPending(false);
     }
-  }, [signIn]);
+  }, [signIn, next]);
+
+  if (state.status === "guest") {
+    return <UpgradeButton label="Continue with Google" />;
+  }
 
   return (
     <Button

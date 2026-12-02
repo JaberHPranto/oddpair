@@ -17,14 +17,14 @@ How to get OddPair running on your machine, connect the backend, and deploy it.
 
 ## 1. Prerequisites
 
-| Tool | Version | Notes |
-| --- | --- | --- |
-| Node.js | 22 LTS | Same as CI |
-| pnpm | 10+ | `corepack enable` then `corepack prepare pnpm@latest --activate` |
-| Git | any recent | Lefthook installs git hooks on `pnpm install` |
-| A Google account | — | For the Google Cloud OAuth client |
-| Convex account | free tier | [dashboard.convex.dev](https://dashboard.convex.dev) |
-| Vercel account | Hobby | For hosting |
+| Tool             | Version    | Notes                                                            |
+| ---------------- | ---------- | ---------------------------------------------------------------- |
+| Node.js          | 22 LTS     | Same as CI                                                       |
+| pnpm             | 10+        | `corepack enable` then `corepack prepare pnpm@latest --activate` |
+| Git              | any recent | Lefthook installs git hooks on `pnpm install`                    |
+| A Google account | —          | For the Google Cloud OAuth client                                |
+| Convex account   | free tier  | [dashboard.convex.dev](https://dashboard.convex.dev)             |
+| Vercel account   | Hobby      | For hosting                                                      |
 
 Optional, only to regenerate the sound kit: Python 3 with `numpy`, and `ffmpeg`.
 
@@ -68,10 +68,12 @@ Keep it running in its own terminal next to `pnpm dev`.
    - Publish the app when you're ready for people other than test users.
 3. **APIs & Services → Credentials → Create credentials → OAuth client ID**
    - Application type: **Web application**
-   - **Authorized redirect URIs:** your Convex *HTTP Actions* URL plus the callback path:
+   - **Authorized redirect URIs:** your Convex _HTTP Actions_ URL plus the callback path:
+
      ```
      https://<your-deployment>.convex.site/api/auth/callback/google
      ```
+
      Find `<your-deployment>` in the Convex dashboard → Settings → URL & Deploy Key ("HTTP Actions URL", ending in `.convex.site`, **not** `.convex.cloud`).
    - Add one redirect URI for the **dev** deployment and one for the **prod** deployment.
 4. Copy the **Client ID** and **Client secret**.
@@ -94,16 +96,16 @@ npx convex env set AUTH_GOOGLE_SECRET "<client secret>"
 npx convex env set SUPER_USER_EMAIL "you@gmail.com"
 ```
 
-| Variable | Where | Needed from |
-| --- | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | `.env.local` + Vercel | M0 |
-| `NEXT_PUBLIC_CONVEX_URL` | `.env.local` (auto) + Vercel | M1 |
-| `SITE_URL` | Convex | M1 (set by `npx @convex-dev/auth`) |
-| `JWT_PRIVATE_KEY`, `JWKS` | Convex | M1 (set by `npx @convex-dev/auth`) |
-| `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | Convex | M1 |
-| `SUPER_USER_EMAIL` | Convex | M1 |
-| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | Convex | M4 (push) |
-| `OPENROUTER_API_KEY` | Convex | M5 (AI) |
+| Variable                                | Where                        | Needed from                        |
+| --------------------------------------- | ---------------------------- | ---------------------------------- |
+| `NEXT_PUBLIC_SITE_URL`                  | `.env.local` + Vercel        | M0                                 |
+| `NEXT_PUBLIC_CONVEX_URL`                | `.env.local` (auto) + Vercel | M1                                 |
+| `SITE_URL`                              | Convex                       | M1 (set by `npx @convex-dev/auth`) |
+| `JWT_PRIVATE_KEY`, `JWKS`               | Convex                       | M1 (set by `npx @convex-dev/auth`) |
+| `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`  | Convex                       | M1                                 |
+| `SUPER_USER_EMAIL`                      | Convex                       | M1                                 |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | Convex                       | M4 (push)                          |
+| `OPENROUTER_API_KEY`                    | Convex                       | M5 (AI)                            |
 
 Secrets live **only** in Convex. Nothing secret goes in a `NEXT_PUBLIC_` variable.
 
@@ -117,6 +119,7 @@ Sign in with the Google account whose email matches `SUPER_USER_EMAIL`. The role
 2. Convex dashboard (prod) → **Settings → URL & Deploy Key → Generate a production deploy key**.
 3. Vercel → **Add New → Project** → import `JaberHPranto/oddpair`.
 4. **Build command** (deploys Convex functions, then builds Next.js):
+
    ```
    npx convex deploy --cmd 'pnpm build'
    ```
@@ -131,16 +134,16 @@ Sign in with the Google account whose email matches `SUPER_USER_EMAIL`. The role
 
 ## 8. Day-to-day commands
 
-| Command | What it does |
-| --- | --- |
-| `pnpm dev` | Next.js dev server |
-| `npx convex dev` | Push Convex functions on save, regenerate types |
-| `pnpm check` | Lint + typecheck + tests + Knip (what CI runs) |
-| `pnpm test` | Vitest (unit + Convex function tests) |
-| `pnpm format` | Biome auto-fix |
-| `pnpm build` | Production build |
-| `node scripts/convex-codegen-offline.mjs` | Regenerate `convex/_generated` without network |
-| `scripts/audio/encode.sh` | Regenerate `public/sounds` from `scripts/audio/synth.py` |
+| Command                                   | What it does                                             |
+| ----------------------------------------- | -------------------------------------------------------- |
+| `pnpm dev`                                | Next.js dev server                                       |
+| `npx convex dev`                          | Push Convex functions on save, regenerate types          |
+| `pnpm check`                              | Lint + typecheck + tests + Knip (what CI runs)           |
+| `pnpm test`                               | Vitest (unit + Convex function tests)                    |
+| `pnpm format`                             | Biome auto-fix                                           |
+| `pnpm build`                              | Production build                                         |
+| `node scripts/convex-codegen-offline.mjs` | Regenerate `convex/_generated` without network           |
+| `scripts/audio/encode.sh`                 | Regenerate `public/sounds` from `scripts/audio/synth.py` |
 
 Git hooks: pre-commit runs Biome and the typecheck; commit messages follow Conventional Commits with a **lowercase** subject (`feat: add invite page`).
 
@@ -167,12 +170,12 @@ Code imported by both Next.js and Convex uses **relative** imports (Convex ignor
 
 ## 10. Troubleshooting
 
-| Symptom | Fix |
-| --- | --- |
-| "Sign-in needs the backend" | `NEXT_PUBLIC_CONVEX_URL` is empty; run `npx convex dev` and restart `pnpm dev`. |
-| Google says `redirect_uri_mismatch` | The redirect URI must be the `.convex.site` URL + `/api/auth/callback/google`, for the right deployment. |
-| Signed in but bounced back to `/sign-in` | `JWT_PRIVATE_KEY`/`JWKS`/`SITE_URL` missing; rerun `npx @convex-dev/auth`. |
-| Not super user | Email must match `SUPER_USER_EMAIL` exactly (case doesn't matter); sign out and in again. |
-| Type errors about `api.*` | Types are stale; run `npx convex dev` (or the offline codegen script). |
-| `LayoutProps` not found | Run `pnpm typecheck` (it runs `next typegen` first). |
-| Commit rejected by commitlint | Lowercase the subject: `feat: add x`, not `feat: Add x`. |
+| Symptom                                  | Fix                                                                                                      |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| "Sign-in needs the backend"              | `NEXT_PUBLIC_CONVEX_URL` is empty; run `npx convex dev` and restart `pnpm dev`.                          |
+| Google says `redirect_uri_mismatch`      | The redirect URI must be the `.convex.site` URL + `/api/auth/callback/google`, for the right deployment. |
+| Signed in but bounced back to `/sign-in` | `JWT_PRIVATE_KEY`/`JWKS`/`SITE_URL` missing; rerun `npx @convex-dev/auth`.                               |
+| Not super user                           | Email must match `SUPER_USER_EMAIL` exactly (case doesn't matter); sign out and in again.                |
+| Type errors about `api.*`                | Types are stale; run `npx convex dev` (or the offline codegen script).                                   |
+| `LayoutProps` not found                  | Run `pnpm typecheck` (it runs `next typegen` first).                                                     |
+| Commit rejected by commitlint            | Lowercase the subject: `feat: add x`, not `feat: Add x`.                                                 |

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { OnboardingForm } from "./onboarding-form";
 
 export const metadata: Metadata = { title: "Welcome" };
@@ -13,7 +14,9 @@ export default function WelcomePage() {
           Google name, email and photo stay private.
         </p>
       </header>
-      <OnboardingForm />
+      <Suspense>
+        <OnboardingForm />
+      </Suspense>
     </div>
   );
 }
