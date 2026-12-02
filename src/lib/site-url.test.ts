@@ -39,6 +39,15 @@ describe("absoluteUrl", () => {
     expect(absoluteUrl("ranks", VERCEL)).toBe(`${VERCEL}/ranks`);
   });
 
+  it("keeps authority-relative paths on this site", () => {
+    expect(absoluteUrl("//example.org/play", VERCEL)).toBe(
+      `${VERCEL}/example.org/play`
+    );
+    expect(absoluteUrl("/\\example.org/play", VERCEL)).toBe(
+      `${VERCEL}/example.org/play`
+    );
+  });
+
   it("follows a domain change without code changes", () => {
     expect(absoluteUrl("/play", "https://oddpair.app")).toBe(
       "https://oddpair.app/play"

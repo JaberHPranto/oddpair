@@ -5,16 +5,9 @@ export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       userAgent: "*",
+      // App and admin routes are crawlable on purpose: they carry
+      // `noindex`, which crawlers can only see if they may fetch the page.
       allow: "/",
-      disallow: [
-        "/sign-in",
-        "/welcome",
-        "/play",
-        "/games",
-        "/ranks",
-        "/profile",
-        "/admin",
-      ],
     },
     sitemap: absoluteUrl("/sitemap.xml"),
   };
