@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+/*
+ * OddPair design tokens — retro neubrutalism.
+ * Thick ink outlines, hard offset shadows, flat bright colour blocks.
+ * Light theme only.
+ */
+@theme {
+  --color-ink: #1e1e24;
+  --color-ink-soft: #4a4a52;
+  --color-ink-muted: #3a3a42;
+  --color-paper: #fff1da;
+  --color-white: #ffffff;
+  --color-coral: #ff5e5b;
+  --color-sun: #ffd23f;
+  --color-mint: #2ec4a6;
+  --color-sky: #5b8def;
+  --color-grape: #9b7bea;
+  --color-bubblegum: #ff8fb1;
+  --color-tangerine: #ff8a3d;
+  --color-lime: #c7ea6b;
+  --color-sand: #e2d6c2;
+
+  --font-display: var(--font-bowlby), "Arial Black", sans-serif;
+  --font-heading: var(--font-unbounded), "Arial", sans-serif;
+  --font-sans: var(--font-outfit), system-ui, sans-serif;
+
+  --shadow-hard-sm: 3px 3px 0 0 var(--color-ink);
+  --shadow-hard: 4px 4px 0 0 var(--color-ink);
+  --shadow-hard-lg: 6px 6px 0 0 var(--color-ink);
+
+  --radius-card: 1.375rem;
+  --radius-tile: 1.125rem;
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    background-color: var(--color-paper);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-sky);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
