@@ -7,6 +7,17 @@ Tick items as they land (`- [x]`). Each milestone ends with a demo-able build.
 
 ---
 
+## Waiting on Pranto (owner tasks)
+
+These need your accounts, so they can't be done from the repo:
+
+- [ ] Create the Convex project: `npx convex dev` (regenerates `convex/_generated`, which is currently generated offline)
+- [ ] Set up Convex Auth keys: `npx @convex-dev/auth` (sets `JWT_PRIVATE_KEY`, `JWKS`, `SITE_URL`)
+- [ ] Google Cloud OAuth client; redirect URI `https://<deployment>.convex.site/api/auth/callback/google`
+- [ ] Convex env vars: `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`, `SUPER_USER_EMAIL`, later `OPENROUTER_API_KEY`, VAPID keys
+- [ ] Import the repo into Vercel; set `NEXT_PUBLIC_SITE_URL=https://oddpair.vercel.app` and `NEXT_PUBLIC_CONVEX_URL`
+- [ ] Listen to `public/sounds` and say if any sound should change
+
 ## M0 · Foundations
 
 Goal: an empty but deployable app with tooling, CI and the design system in place.
@@ -24,26 +35,28 @@ Goal: an empty but deployable app with tooling, CI and the design system in plac
 - [x] Base components: Button, IconButton, Card, Pill, Chip, Toggle, PillTabBar, Sticker, Starburst, ProgressBar
 - [x] Asset pipeline: stickers + illustrations exported to WebP, app icon (512) + Apple touch icon (manifest icons land with the PWA work in M8)
 - [x] Haptics helper (`vibrate`) with patterns, off switch and iOS no-op
-- [ ] Sound kit + `useSound` (needs the sound files)
+- [x] Sound kit: original synthesized SFX + music loop (`scripts/audio`), `playSound` / `startMusic`
 
 ## M1 · Accounts, guests & roles
 
 Goal: anyone can sign in with Google; invited people can play as guests.
 
-- [ ] Convex Auth: Google provider for users, Anonymous provider for guests
-- [ ] Roles: superuser, user, suspended; super user set from `SUPER_USER_EMAIL` 🔒
-- [ ] Guest sessions: nickname + avatar, limited to the game they were invited to (and rematches) 🔒 🧪
+- [x] Convex Auth: Google provider for users, Anonymous provider for guests
+- [x] Roles: superuser, user, suspended; super user set from `SUPER_USER_EMAIL` 🔒
+- [ ] Guest sessions: nickname + avatar, limited to the game they were invited to (and rematches) 🔒 🧪 — nickname/avatar mutation done; scoping lands with M2 games
 - [ ] Guest → Google upgrade merges the guest's games, duo and highlights into the new account 🧪
-- [ ] Guest data cleanup after 7 days (scheduled job)
-- [ ] Shared guards: `requireUser`, `requireNotGuest`, `requireRole`, `requireDuoMember`, `requireSessionPlayer` 🔒 🧪
-- [ ] Onboarding after Google sign-in: unique username (3–15 chars, a–z 0–9 _), avatar character picker, 13+ checkbox, terms acceptance 🔒 🧪
-- [ ] Never expose Google name, email or photo to other players (queries return username + avatar only) 🔒 🧪
-- [ ] Accounts keyed to the Google account's permanent ID (OAuth `sub`) via Convex Auth, never the email; same Google account on any device = same user 🔒 🧪
-- [ ] All tables reference the internal user ID; no data keyed by email 🔒
-- [ ] Onboarding saved to the account on first sign-in; abandoned onboarding resumes, never creates a second account 🧪
+- [x] Guest data cleanup after 7 days (scheduled job)
+- [x] Shared guards: `requireUser`, `requirePlayer` (not guest), `requireOnboardedPlayer`, `requireSuperUser` 🔒 🧪
+- [ ] Game guards `requireDuoMember`, `requireSessionPlayer` (land with M2 tables) 🔒 🧪
+- [x] Onboarding after Google sign-in: unique username (3–15 chars, a–z 0–9 _), avatar character picker, 13+ checkbox, terms acceptance 🔒 🧪
+- [x] Never expose Google name, email or photo to other players (queries return username + avatar only) 🔒 🧪
+- [x] Accounts keyed to the Google account's permanent ID (OAuth `sub`) via Convex Auth, never the email; same Google account on any device = same user 🔒 🧪
+- [x] All tables reference the internal user ID; no data keyed by email 🔒
+- [x] Onboarding saved to the account on first sign-in; abandoned onboarding resumes, never creates a second account 🧪
 - [ ] Guest upgrade into an existing Google account merges data into it in one transaction 🧪
-- [ ] Minimal profanity word list for usernames, guest nicknames and reaction text 🧪
-- [ ] Screens: Splash, Sign in, Choose username & character
+- [x] Minimal profanity word list for usernames, guest nicknames and reaction text 🧪
+- [x] Screens: Sign in, Choose username & character, Terms, Privacy
+- [ ] Splash screen (lands with the PWA manifest in M8)
 - [ ] Sign-in rate limits 🔒
 - [ ] Check Google consent screen domain (custom domain needs Convex Pro)
 
