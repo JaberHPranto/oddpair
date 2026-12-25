@@ -1,6 +1,7 @@
 import type { Id } from "../_generated/dataModel";
 import type { MutationCtx } from "../_generated/server";
 import { deleteGuest } from "../guests";
+import { dropIfOrphaned } from "./memories";
 
 /**
  * Deletes a player's account and personal data. Past games stay for the other
@@ -50,6 +51,13 @@ export async function deleteUserData(ctx: MutationCtx, userId: Id<"users">) {
       .collect(),
   ]);
   await Promise.all(tables.flat().map((row) => ctx.db.delete(row._id)));
+  // Highlights nobody keeps any more go too, photos included.
+  const highlightIds = new Set(
+    tables
+      .flat()
+      .flatMap((row) => ("highlightId" in row ? [row.highlightId] : []))
+  );
+  await Promise.all([...highlightIds].map((id) => dropIfOrphaned(ctx, id)));
   // Reuses the guest cleanup for auth sessions, tokens, accounts and the user row.
   await deleteGuest(ctx, userId);
 }

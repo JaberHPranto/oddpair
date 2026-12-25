@@ -192,6 +192,26 @@ Set `E2E_CHROME=/path/to/chrome` to use an installed Chrome instead of Playwrigh
 
 ---
 
+## Phase 2 · More games & depth
+
+| #     | Flow                                                               | Expected                                                                                             |
+| ----- | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| P2.1  | Connect Four, Dots and Boxes on one phone                          | No hand-over; four in a row / most boxes wins; closing a box gives another turn                      |
+| P2.2  | Hangman Duo and Secret Word Duel, two phones                       | Hidden words never show on the other phone until the end; the second player always gets a reply turn |
+| P2.3  | First & Last                                                       | Word must start with the last letter; challenge makes the last word's author lose; timer passes      |
+| P2.4  | Battleship Hearts                                                  | Shuffle until happy, hide; hits show 💘, found hearts get outlined; theirs show on your small grid   |
+| P2.5  | Speed Tap on two phones                                            | Tapping on red is "too soon" and loses; faster tap scores; both see the same delay                   |
+| P2.6  | Truth or Dare (each deck), Love Language Quiz                      | Nobody wins; Love Language shows both bar charts and who guessed right on the result screen          |
+| P2.7  | Doodle Guess and Draw Together, two phones                         | Strokes appear on the other phone; drawer sees the word, guesser doesn't; finished drawing on result |
+| P2.8  | Sliding Puzzle                                                     | Same scramble for both; fewest moves wins; giving up loses to solving                                |
+| P2.9  | Profile → Looks                                                    | Locked items show what unlocks them and a progress bar; after finishing a game, Dots unlocks         |
+| P2.10 | Wear a pattern + accessory, open Ranks and a game                  | The look shows everywhere your avatar does                                                           |
+| P2.11 | Save a moment, add a photo (try a big phone photo)                 | Photo shows on both players' highlight; the stored file is under 3 MB and has no location data       |
+| P2.12 | Duo → Memory book → Print / Download                               | Print preview hides the tab bar and buttons; the file has moments and journal entries                |
+| P2.13 | On this day (set a highlight's `at` back a month in the dashboard) | "A month ago today" card on Home and the duo page                                                    |
+
+---
+
 ## Reporting a bug
 
 Note the milestone/flow number (e.g. **2.6**), device + browser, what you expected and what happened, and a screenshot. If it's backend, include the Convex **Logs** entry.

@@ -38,6 +38,7 @@ import type * as lib_commit from "../lib/commit.js";
 import type * as lib_config from "../lib/config.js";
 import type * as lib_credits from "../lib/credits.js";
 import type * as lib_guest_limit from "../lib/guest-limit.js";
+import type * as lib_memories from "../lib/memories.js";
 import type * as lib_notify from "../lib/notify.js";
 import type * as lib_play from "../lib/play.js";
 import type * as lib_progress from "../lib/progress.js";
@@ -94,6 +95,7 @@ import type * as words from "../words.js";
 "lib/config": typeof lib_config,
 "lib/credits": typeof lib_credits,
 "lib/guest-limit": typeof lib_guest_limit,
+"lib/memories": typeof lib_memories,
 "lib/notify": typeof lib_notify,
 "lib/play": typeof lib_play,
 "lib/progress": typeof lib_progress,

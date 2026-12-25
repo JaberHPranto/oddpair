@@ -247,3 +247,64 @@ describe("looks", () => {
     expect(await h.as(g).query(api.looks.mine, {})).toBeNull();
   });
 });
+
+describe("memories", () => {
+  async function savedHighlight(h: H) {
+    const [a, b] = await Promise.all([h.player("pranto"), h.player("rizu")]);
+    const sessionId = await playAndLose(h, a, b);
+    const highlightId = await h
+      .as(a)
+      .mutation(api.highlights.save, { sessionId, lines: ["What a game"] });
+    return { a, b, highlightId };
+  }
+
+  it("attaches a photo for both players and refuses non-images", async () => {
+    const h = setup();
+    const { a, b, highlightId } = await savedHighlight(h);
+    const photo = await h.t.run((ctx) =>
+      ctx.storage.store(new Blob(["fake jpeg"], { type: "image/jpeg" }))
+    );
+    await h.as(b).mutation(api.highlights.attachPhoto, {
+      highlightId,
+      storageId: photo,
+    });
+    const [mine] = await h.as(a).query(api.highlights.mine, {});
+    expect(mine?.photoUrl).toBeTruthy();
+
+    const svg = await h.t.run((ctx) =>
+      ctx.storage.store(new Blob(["<svg/>"], { type: "image/svg+xml" }))
+    );
+    await expect(
+      h.as(a).mutation(api.highlights.attachPhoto, {
+        highlightId,
+        storageId: svg,
+      })
+    ).rejects.toThrow();
+  });
+
+  it("only members can add photos", async () => {
+    const h = setup();
+    const { highlightId } = await savedHighlight(h);
+    const stranger = await h.player("someone");
+    await expect(
+      h.as(stranger).mutation(api.highlights.photoUploadUrl, { highlightId })
+    ).rejects.toThrow();
+  });
+
+  it("deletes the highlight and photo once neither player keeps it", async () => {
+    const h = setup();
+    const { a, b, highlightId } = await savedHighlight(h);
+    const photo = await h.t.run((ctx) =>
+      ctx.storage.store(new Blob(["x"], { type: "image/png" }))
+    );
+    await h.as(a).mutation(api.highlights.attachPhoto, {
+      highlightId,
+      storageId: photo,
+    });
+    await h.as(a).mutation(api.highlights.remove, { highlightId });
+    expect(await h.t.run((ctx) => ctx.db.get(highlightId))).not.toBeNull();
+    await h.as(b).mutation(api.highlights.remove, { highlightId });
+    expect(await h.t.run((ctx) => ctx.db.get(highlightId))).toBeNull();
+    expect(await h.t.run((ctx) => ctx.storage.getUrl(photo))).toBeNull();
+  });
+});

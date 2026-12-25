@@ -71,6 +71,12 @@ checklist. Re-run the checks at the bottom before each release.
 
 - [x] Announcement images: super user only, ≤ 2 MB, image types only, SVG
       refused (it can carry script).
+- [x] Highlight photos: only the two players who kept the highlight can add
+      one; the phone shrinks it to 1600 px and re-encodes it as JPEG (which
+      drops EXIF, including GPS); the server allows JPEG, PNG and WebP up to
+      3 MB and deletes anything else. Photos are deleted with the highlight
+      once neither player keeps it, and with the account. Storage URLs are
+      long and unguessable but not signed, so anyone given the link can open it.
 
 ### Dependencies and build
 

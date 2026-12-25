@@ -14,6 +14,7 @@ import { Sticker } from "@/components/ui/sticker";
 import { CharacterAvatar } from "@/features/accounts/character-avatar";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
+import { OnThisDay } from "../duo/on-this-day";
 import { getGame, MODE_LABELS } from "../games/catalog";
 import { GameGlyph } from "../games/ui/game-glyph";
 import { AnnouncementCard } from "./announcement-card";
@@ -170,6 +171,7 @@ export function HomeFeed() {
       ))}
 
       <DailyCard />
+      <OnThisDay />
 
       {active && active.length > 0 ? (
         <section

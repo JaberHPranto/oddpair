@@ -242,6 +242,9 @@ export default defineSchema({
     title: v.string(),
     lines: v.array(v.string()),
     at: v.number(),
+    /** Optional photo either player attached (resized, no location data). */
+    photo: v.optional(v.id("_storage")),
+    photoBy: v.optional(v.id("users")),
   })
     .index("session", ["sessionId"])
     .index("savedBy", ["savedBy", "at"]),

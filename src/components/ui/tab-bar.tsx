@@ -99,7 +99,7 @@ export function TabBar() {
   return (
     <nav
       aria-label="Main"
-      className="bg-ink fixed inset-x-[18px] bottom-4 z-40 mx-auto flex h-[68px] max-w-[420px] items-center justify-between rounded-[26px] px-2.5"
+      className="bg-ink fixed inset-x-[18px] bottom-4 z-40 mx-auto flex h-[68px] max-w-[420px] items-center justify-between rounded-[26px] px-2.5 print:hidden"
     >
       {LEFT_TABS.map((tab) => (
         <TabLink active={isActive(tab.href)} key={tab.href} tab={tab} />

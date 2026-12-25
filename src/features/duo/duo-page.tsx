@@ -11,6 +11,7 @@ import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { getGame } from "../games/catalog";
 import { HighlightList } from "./highlight-list";
+import { OnThisDay } from "./on-this-day";
 
 const RESULT_TONE = { win: "mint", draw: "paper", loss: "coral" } as const;
 const RESULT_TEXT = { win: "Won", draw: "Draw", loss: "Lost" } as const;
@@ -70,12 +71,22 @@ function Live({ duoId }: { duoId: Id<"duos"> }) {
         </Card>
       </div>
 
-      <Link
-        className="border-ink bg-sun shadow-hard-sm font-heading flex h-12 items-center justify-center rounded-full border-3 font-extrabold"
-        href={`/daily/${duoId}` as Route}
-      >
-        Daily question & journal →
-      </Link>
+      <div className="grid grid-cols-2 gap-2">
+        <Link
+          className="border-ink bg-sun shadow-hard-sm font-heading flex h-12 items-center justify-center rounded-full border-3 text-sm font-extrabold"
+          href={`/daily/${duoId}` as Route}
+        >
+          Daily question →
+        </Link>
+        <Link
+          className="border-ink bg-bubblegum shadow-hard-sm font-heading flex h-12 items-center justify-center rounded-full border-3 text-sm font-extrabold"
+          href={`/duo/${duoId}/book` as Route}
+        >
+          Memory book →
+        </Link>
+      </div>
+
+      <OnThisDay partnerId={stats.partner?.id as Id<"users"> | undefined} />
 
       {stats.byGame.length > 0 ? (
         <section aria-labelledby="per-game" className="flex flex-col gap-2">
