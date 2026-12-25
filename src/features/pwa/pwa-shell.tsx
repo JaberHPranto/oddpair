@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { Suspense, useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 
 /** Never interrupt a game: updates and reloads wait for these routes to end. */
 function inGame(pathname: string) {
@@ -16,13 +16,21 @@ function UpdateBanner() {
   const { serwist } = useSerwist();
   const pathname = usePathname();
   const [waiting, setWaiting] = useState(false);
+  // Only reload when this tab tapped "refresh". The first install also fires
+  // "controlling" (clientsClaim), and so does an update another tab
+  // accepted; reloading then could land in the middle of a game.
+  const requested = useRef<boolean>(false);
 
   useEffect(() => {
     if (!serwist) {
       return;
     }
     const onWaiting = () => setWaiting(true);
-    const onControlling = () => window.location.reload();
+    const onControlling = () => {
+      if (requested.current) {
+        window.location.reload();
+      }
+    };
     serwist.addEventListener("waiting", onWaiting);
     serwist.addEventListener("controlling", onControlling);
     return () => {
@@ -31,7 +39,10 @@ function UpdateBanner() {
     };
   }, [serwist]);
 
-  const refresh = useCallback(() => serwist?.messageSkipWaiting(), [serwist]);
+  const refresh = useCallback(() => {
+    requested.current = true;
+    serwist?.messageSkipWaiting();
+  }, [serwist]);
   if (!waiting || inGame(pathname)) {
     return null;
   }
