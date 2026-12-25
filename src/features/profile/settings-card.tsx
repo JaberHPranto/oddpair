@@ -98,7 +98,7 @@ function PushRow() {
         Turn on notifications on this device
       </Button>
       {state === "blocked" ? (
-        <p className="text-coral text-xs font-bold">
+        <p className="text-coral-text text-xs font-bold">
           Notifications are blocked. Allow them in your browser settings.
         </p>
       ) : null}

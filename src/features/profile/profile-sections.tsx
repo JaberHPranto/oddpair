@@ -45,9 +45,22 @@ export function StatsCard() {
 
 /** "Your duos" with links to each duo page. */
 export function DuoList() {
-  const duos = useQuery(api.duos.mine) ?? [];
-  if (duos.length === 0) {
+  const duos = useQuery(api.duos.mine);
+  if (duos === undefined) {
     return null;
+  }
+  if (duos.length === 0) {
+    return (
+      <Card className="flex items-center gap-3 p-3" shadow="sm" tone="paper">
+        <span aria-hidden="true" className="text-3xl">
+          🦊🐰
+        </span>
+        <p className="text-sm font-bold">
+          No duos yet. Finish a game with another signed-in player and they'll
+          show up here with your head-to-head.
+        </p>
+      </Card>
+    );
   }
   return (
     <section aria-labelledby="duos-heading" className="flex flex-col gap-2">
@@ -131,7 +144,7 @@ function DeleteAccount() {
   if (!open) {
     return (
       <button
-        className="text-coral text-sm font-bold underline"
+        className="text-coral-text text-sm font-bold underline"
         onClick={show}
         type="button"
       >

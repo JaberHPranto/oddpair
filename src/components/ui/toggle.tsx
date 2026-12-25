@@ -27,7 +27,8 @@ export function Toggle({
       aria-checked={checked}
       aria-label={label}
       className={cn(
-        "border-ink inline-flex h-[30px] w-[52px] shrink-0 items-center rounded-full border-[2.5px] px-[3px] transition-colors",
+        // The ::before layer grows the tap area to 44 px without changing the look.
+        "border-ink relative inline-flex h-[30px] w-[52px] shrink-0 items-center rounded-full border-[2.5px] px-[3px] transition-colors before:absolute before:-inset-x-1 before:-inset-y-2 before:content-['']",
         checked ? "bg-mint justify-end" : "bg-sand justify-start",
         "disabled:opacity-40",
         className

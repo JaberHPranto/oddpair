@@ -170,17 +170,25 @@ Open `/admin` signed in as the `SUPER_USER_EMAIL` account.
 | 7.4 | [Rich Results Test](https://search.google.com/test/rich-results) on `/` | `WebApplication` detected                                                |
 | 7.5 | `/sitemap.xml`, `/robots.txt`                                           | Public pages listed; app/admin excluded                                  |
 
-## M8 · PWA polish & launch ⏳
+## M8 · PWA polish & launch ✅
 
-| #   | Flow                                                       | Expected                                                                                            |
-| --- | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| 8.1 | 📱 Add to Home Screen on iOS and Android                   | Icon, splash, theme colour; opens standalone                                                        |
-| 8.2 | Airplane mode, open the app                                | Offline shell; Together mode playable; syncs after reconnecting                                     |
-| 8.3 | Deploy a new version mid-game                              | "New version, tap to refresh" banner; no reload mid-game                                            |
-| 8.4 | New account, no games                                      | Friendly empty states everywhere                                                                    |
-| 8.5 | Accessibility: VoiceOver / TalkBack through sign-in → game | All buttons labelled; 44 px targets; contrast AA                                                    |
-| 8.6 | `pnpm exec playwright test`                                | E2E: sign in → invite → guest joins → Code Breaker → result → sign up; Story Spark credits + refund |
-| 8.7 | Security review checklist                                  | Guards on every function, guest scope, ledger integrity, CSP headers, no secrets in client bundle   |
+| #   | Flow                                                       | Expected                                                                                                                                    |
+| --- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| 8.1 | 📱 Add to Home Screen on iOS and Android                   | Icon, splash, theme colour; opens standalone                                                                                                |
+| 8.2 | Airplane mode, open the app                                | Offline shell; Together mode playable; syncs after reconnecting                                                                             |
+| 8.3 | Deploy a new version mid-game                              | "New version, tap to refresh" banner; no reload mid-game                                                                                    |
+| 8.4 | New account, no games                                      | Friendly empty states everywhere                                                                                                            |
+| 8.5 | Accessibility: VoiceOver / TalkBack through sign-in → game | All buttons labelled; 44 px targets; contrast AA                                                                                            |
+| 8.6 | `pnpm build && pnpm e2e`                                   | Smoke: every page loads with no axe violations, headers, manifest, offline Code Breaker. Flow specs skip unless `E2E_BACKEND=1` (see below) |
+| 8.7 | Security review checklist ([SECURITY.md](SECURITY.md))     | Guards on every function, guest scope, ledger integrity, CSP headers, no secrets in client bundle                                           |
+
+### Running the backend flow specs
+
+1. Point `.env.local` at a dev Convex deployment and run `pnpm build`.
+2. Save a signed-in host once: `E2E_SAVE_AUTH=1 pnpm exec playwright test auth.setup --headed`, then finish Google sign-in in the window. The state goes to `e2e/.auth/host.json` (git-ignored).
+3. Run `E2E_BACKEND=1 pnpm e2e`. It covers invite → guest joins → Code Breaker → result → "Sign up to keep it", and Story Spark spending 2 credits. The host needs at least 2 credits.
+
+Set `E2E_CHROME=/path/to/chrome` to use an installed Chrome instead of Playwright's download, or `E2E_BASE_URL` to test a deployed site.
 
 ---
 

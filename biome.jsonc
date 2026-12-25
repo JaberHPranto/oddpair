@@ -8,5 +8,24 @@
   ],
   "files": {
     "includes": ["!!convex/_generated", "!!next-env.d.ts"]
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["e2e/**"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noSkippedTests": "off"
+          },
+          "performance": {
+            "noAwaitInLoops": "off",
+            "useTopLevelRegex": "off"
+          },
+          "style": {
+            "useNamedCaptureGroup": "off"
+          }
+        }
+      }
+    }
+  ]
 }

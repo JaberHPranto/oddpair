@@ -74,8 +74,9 @@ export function MemoryMatchBoard({ view, seat, names, onMove }: BoardProps) {
   return (
     <div className="flex flex-col gap-4">
       <p className="font-heading text-center font-extrabold">
-        <span className="text-sky">{names[0]}</span> {board.scores[0]} –{" "}
-        {board.scores[1]} <span className="text-bubblegum">{names[1]}</span>
+        <span className="bg-sky rounded-full px-2">{names[0]}</span>{" "}
+        {board.scores[0]} – {board.scores[1]}{" "}
+        <span className="bg-bubblegum rounded-full px-2">{names[1]}</span>
       </p>
       <div className={cn("grid gap-2", columns)}>
         {board.cards.map((card, index) => (

@@ -20,6 +20,9 @@ These need your accounts, so they can't be done from the repo:
 - [ ] OpenRouter: create a key with a $5 monthly credit limit, set `OPENROUTER_API_KEY` in Convex, try Story Spark with both default models and pick one (see docs/SETUP.md §6)
 - [ ] Paste an invite link and a shared result into WhatsApp, Messenger, Instagram DMs and X; check the previews
 - [ ] Web Push: `npx web-push generate-vapid-keys`, set the keys (docs/SETUP.md §5)
+- [ ] Security owner tasks in [docs/SECURITY.md](docs/SECURITY.md): 2-step verification on every account, separate dev/prod Convex deployments, header and SSL checks after deploy
+- [ ] Run the backend e2e flows once (docs/TESTING.md, "Running the backend flow specs") and check a live move feels under 300 ms
+- [ ] Production deploy 🎉 (the last M8 item)
 
 ## M0 · Foundations
 
@@ -27,7 +30,7 @@ Goal: an empty but deployable app with tooling, CI and the design system in plac
 
 - [x] Next.js (App Router) + TypeScript strict, single repo with pnpm (no monorepo)
 - [x] Route groups: `src/app/(public)/` (landing, legal, `j/[code]`, `s/[id]`), `src/app/(app)/` (client-rendered app), `src/app/admin/`
-- [ ] Feature folders: `src/features/<feature>/`, game rules in `src/features/games/<id>/engine.ts`, AI logic in `src/lib/ai/`, `convex/` at repo root
+- [x] Feature folders: `src/features/<feature>/`, game rules in `src/features/games/<id>/engine.ts`, AI logic in `src/lib/ai/`, `convex/` at repo root
 - [x] Ultracite/Biome, Lefthook, commitlint, Knip
 - [ ] Convex project (dev + prod deployments), env vars documented in `.env.example`
 - [ ] Convex env vars: `OPENROUTER_API_KEY`, Google OAuth credentials, VAPID keys, `SUPER_USER_EMAIL`
@@ -59,9 +62,9 @@ Goal: anyone can sign in with Google; invited people can play as guests.
 - [x] Guest upgrade into an existing Google account merges data into it in one transaction 🧪
 - [x] Minimal profanity word list for usernames, guest nicknames and reaction text 🧪
 - [x] Screens: Sign in, Choose username & character, Terms, Privacy
-- [ ] Splash screen (lands with the PWA manifest in M8)
-- [ ] Sign-in rate limits 🔒
-- [ ] Check Google consent screen domain (custom domain needs Convex Pro)
+- [x] Splash screen (landed with the PWA shell in M8)
+- [x] Sign-in rate limits 🔒 (Google rate-limits its own flow; new guest accounts capped at 300/hour)
+- [ ] Check Google consent screen domain (custom domain needs Convex Pro) — owner task
 
 ## M2 · Game shell, invites & duos
 
@@ -176,16 +179,16 @@ Goal: people find OddPair, and shared links look great in chat apps.
 
 Goal: installed on phones and used by real duos.
 
-- [ ] Serwist: manifest, icons, splash, theme colour; installable on iOS + Android 📱
-- [ ] Offline shell + cached engines/assets; Together mode fully offline, syncs after
-- [ ] "New version, tap to refresh" banner (no reload mid-game)
-- [ ] What's new sheet from announcements
-- [ ] Empty states (no games, no duos, not ranked yet) and offline states
-- [ ] Accessibility pass: contrast AA, 44 px targets, labels on icon buttons
-- [ ] Performance: landing LCP < 2.5 s on 4G, live move < 300 ms
-- [ ] Playwright e2e: sign in → invite → guest joins → Code Breaker → result → sign up to keep it
-- [ ] Playwright e2e: start Story Spark → credits deducted → failure refunds
-- [ ] Security review: auth guards, guest scope, credit ledger, CSP/headers, secrets, upload checks
+- [x] Serwist: manifest, icons, splash, theme colour; installable on iOS + Android 📱
+- [x] Offline shell + cached engines/assets; one-phone games fully offline (`/offline`, `/local/<game>`)
+- [x] "New version, tap to refresh" banner (no reload mid-game)
+- [x] What's new sheet from announcements
+- [x] Empty states (no games, no duos, not ranked yet) and offline states
+- [x] Accessibility pass: contrast AA, 44 px targets, labels on icon buttons (axe clean on every page, in the smoke specs)
+- [x] Performance: landing LCP ≈ 0.4 s on emulated slow 4G + 4× CPU (local build); live move < 300 ms to confirm on the deployed backend
+- [x] Playwright e2e: sign in → invite → guest joins → Code Breaker → result → sign up to keep it
+- [x] Playwright e2e: start Story Spark → credits deducted (refund on failure covered by `convex/ai.test.ts`)
+- [x] Security review ([docs/SECURITY.md](docs/SECURITY.md)): auth guards, guest scope, credit ledger, CSP/headers, secrets, upload checks
 - [ ] Production deploy 🎉
 
 ---

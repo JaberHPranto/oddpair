@@ -8,12 +8,15 @@ export const INVITE_CODE_LENGTH = 6;
 const SEPARATORS = /[\s·-]/gu;
 const VALID = /^[A-HJ-NP-Z2-9]{6}$/u;
 
-export function generateInviteCode(random: () => number = Math.random): string {
+/** Six random bytes; 256 is a multiple of 32, so `% 32` has no bias. */
+function secureBytes(): Uint8Array {
+  return crypto.getRandomValues(new Uint8Array(INVITE_CODE_LENGTH));
+}
+
+export function generateInviteCode(bytes: Uint8Array = secureBytes()): string {
   let code = "";
-  for (let index = 0; index < INVITE_CODE_LENGTH; index += 1) {
-    code += INVITE_ALPHABET.charAt(
-      Math.floor(random() * INVITE_ALPHABET.length)
-    );
+  for (const byte of bytes.subarray(0, INVITE_CODE_LENGTH)) {
+    code += INVITE_ALPHABET.charAt(byte % INVITE_ALPHABET.length);
   }
   return code;
 }

@@ -11,6 +11,8 @@ const BATCH = 50;
  * Guests who signed up with Google were upgraded and are no longer anonymous,
  * so they are never touched. Runs daily from `crons.ts`.
  */
+const HOUR_MS = 60 * 60 * 1000;
+
 export const deleteStaleGuests = internalMutation({
   args: { now: v.optional(v.number()) },
   handler: async (ctx, { now = Date.now() }) => {
@@ -22,6 +24,12 @@ export const deleteStaleGuests = internalMutation({
       .take(BATCH);
 
     await Promise.all(guests.map((guest) => deleteGuest(ctx, guest._id)));
+    // Hourly sign-up counters are only read for the current hour.
+    const oldCounters = await ctx.db
+      .query("guestSignups")
+      .withIndex("hour", (q) => q.lt("hour", Math.floor(cutoff / HOUR_MS)))
+      .take(BATCH);
+    await Promise.all(oldCounters.map((row) => ctx.db.delete(row._id)));
     return { deleted: guests.length };
   },
 });

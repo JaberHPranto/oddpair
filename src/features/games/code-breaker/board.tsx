@@ -68,7 +68,7 @@ function GuessList({
   }
   return (
     <section aria-label={title} className="flex flex-col gap-2">
-      <h3 className="text-xs font-extrabold tracking-[0.15em]">{title}</h3>
+      <h2 className="text-xs font-extrabold tracking-[0.15em]">{title}</h2>
       <ol className="flex flex-col gap-2">
         {guesses.map((guess, index) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: guesses are append-only
@@ -152,7 +152,7 @@ function Keypad({
     <div className="flex flex-col items-center gap-3">
       <Digits code={entry} length={length} />
       {error ? (
-        <p className="text-coral text-sm font-extrabold" role="alert">
+        <p className="text-coral-text text-sm font-extrabold" role="alert">
           {error}
         </p>
       ) : null}

@@ -13,7 +13,7 @@ export function LegalPage({
 }) {
   return (
     <main className="mx-auto flex max-w-[640px] flex-col gap-5 px-5 py-10">
-      <Link className="font-heading font-bold underline" href="/">
+      <Link className="font-heading py-3 font-bold underline" href="/">
         ← OddPair
       </Link>
       <h1 className="font-display text-[36px] leading-none">{title}</h1>

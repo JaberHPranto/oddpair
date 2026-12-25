@@ -21,6 +21,7 @@ const TILES = [
 export default function PlayPage() {
   return (
     <div className="flex flex-col gap-4">
+      <h1 className="sr-only">Home</h1>
       <header className="flex h-13 items-center gap-2.5">
         <Image
           alt=""

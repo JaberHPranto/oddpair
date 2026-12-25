@@ -378,7 +378,7 @@ export function GameSetup({ gameId }: { gameId: GameId }) {
       <header className="flex items-center gap-3">
         <Link
           aria-label="Back to games"
-          className="font-heading text-2xl font-extrabold"
+          className="font-heading -ml-2 flex size-11 items-center justify-center text-2xl font-extrabold"
           href="/games"
         >
           ←
@@ -457,7 +457,7 @@ export function GameSetup({ gameId }: { gameId: GameId }) {
       {game.usesAi ? <AiCostNote note={aiStart.note} /> : null}
 
       {error ? (
-        <p className="text-coral font-extrabold" role="alert">
+        <p className="text-coral-text font-extrabold" role="alert">
           {error}
         </p>
       ) : null}

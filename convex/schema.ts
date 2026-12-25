@@ -398,6 +398,12 @@ export default defineSchema({
     at: v.number(),
   }).index("at", ["at"]),
 
+  /** New guest accounts per hour, to cap scripted anonymous sign-ups. */
+  guestSignups: defineTable({
+    hour: v.number(),
+    count: v.number(),
+  }).index("hour", ["hour"]),
+
   featureFlags: defineTable({
     key: v.string(),
     enabled: v.boolean(),

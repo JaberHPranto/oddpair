@@ -43,13 +43,13 @@ function UsernameHint({ username }: { username: string }) {
   }
   if (status.available) {
     return (
-      <span className="text-mint font-extrabold">
+      <span className="text-mint-text font-extrabold">
         @{status.username} is yours
       </span>
     );
   }
   return (
-    <span className="text-coral font-extrabold">
+    <span className="text-coral-text font-extrabold">
       {status.problem === "taken"
         ? "Already taken"
         : describeNameProblem(status.problem)}
@@ -223,7 +223,7 @@ function Form() {
       </div>
 
       {error ? (
-        <p className="text-coral font-extrabold" role="alert">
+        <p className="text-coral-text font-extrabold" role="alert">
           {error}
         </p>
       ) : null}

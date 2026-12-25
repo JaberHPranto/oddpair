@@ -1,6 +1,7 @@
 import Google from "@auth/core/providers/google";
 import { Anonymous } from "@convex-dev/auth/providers/Anonymous";
 import { convexAuth } from "@convex-dev/auth/server";
+import { countGuestSignup } from "./lib/guest-limit";
 import { resolveRole } from "./lib/roles";
 
 /**
@@ -17,10 +18,13 @@ import { resolveRole } from "./lib/roles";
 export const { auth, signIn, signOut, store, isAuthenticated } = convexAuth({
   providers: [Google, Anonymous],
   callbacks: {
-    async afterUserCreatedOrUpdated(ctx, { userId }) {
+    async afterUserCreatedOrUpdated(ctx, { userId, existingUserId }) {
       const user = await ctx.db.get(userId);
       if (!user) {
         return;
+      }
+      if (user.isAnonymous === true && !existingUserId) {
+        await countGuestSignup(ctx);
       }
       const role = resolveRole({
         current: user.role,

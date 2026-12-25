@@ -117,7 +117,7 @@ export function WordChainBoard({ view, seat, names, onMove }: BoardProps) {
                 aria-live="polite"
                 className={cn(
                   "font-display text-2xl",
-                  left <= 5 && "text-coral"
+                  left <= 5 && "text-coral-text"
                 )}
               >
                 {left}s

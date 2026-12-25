@@ -34,8 +34,8 @@ export async function subscribeToPush(publicKey: string) {
   if (permission !== "granted") {
     return null;
   }
-  const registration = await navigator.serviceWorker.register("/sw.js");
-  await navigator.serviceWorker.ready;
+  // The service worker is registered by the app shell (Serwist).
+  const registration = await navigator.serviceWorker.ready;
   const subscription = await registration.pushManager.subscribe({
     userVisibleOnly: true,
     applicationServerKey: urlBase64ToUint8Array(publicKey),

@@ -19,7 +19,7 @@ export function WaitingCard({ children }: { children: ReactNode }) {
 
 export function SectionLabel({ children }: { children: ReactNode }) {
   return (
-    <h3 className="text-xs font-extrabold tracking-[0.15em]">{children}</h3>
+    <h2 className="text-xs font-extrabold tracking-[0.15em]">{children}</h2>
   );
 }
 
@@ -48,7 +48,7 @@ export function useSend(onMove: (payload: unknown) => Promise<string | null>) {
 
 export function ErrorLine({ error }: { error: string | null }) {
   return error ? (
-    <p className="text-coral text-sm font-extrabold" role="alert">
+    <p className="text-coral-text text-sm font-extrabold" role="alert">
       {error}
     </p>
   ) : null;

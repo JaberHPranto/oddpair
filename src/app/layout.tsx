@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { ConvexClientProvider } from "@/components/providers/convex-provider";
+import { PwaShell } from "@/features/pwa/pwa-shell";
 import { cn } from "@/lib/cn";
 import { getSiteUrl } from "@/lib/site-url";
 import { bowlby, outfit, unbounded } from "./fonts";
@@ -22,6 +23,8 @@ export const metadata: Metadata = {
     description: DESCRIPTION,
   },
   twitter: { card: "summary_large_image" },
+  appleWebApp: { capable: true, title: "OddPair", statusBarStyle: "default" },
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {
@@ -41,7 +44,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
     >
       <body className="min-h-dvh">
-        <ConvexClientProvider>{children}</ConvexClientProvider>
+        <PwaShell>
+          <ConvexClientProvider>{children}</ConvexClientProvider>
+        </PwaShell>
       </body>
     </html>
   );

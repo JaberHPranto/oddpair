@@ -112,10 +112,10 @@ function CodeStatus({ code }: { code: string }) {
     return <span className="text-ink-muted">Checking…</span>;
   }
   if (info.status === "open" || info.status === "joined") {
-    return <span className="text-mint font-extrabold">Found it!</span>;
+    return <span className="text-mint-text font-extrabold">Found it!</span>;
   }
   return (
-    <span className="text-coral font-extrabold">
+    <span className="text-coral-text font-extrabold">
       {STATUS_TEXT[info.status] ?? "Can't join"}
     </span>
   );
@@ -169,7 +169,7 @@ export function JoinWithCode() {
       <header className="flex items-center gap-3">
         <Link
           aria-label="Back"
-          className="font-heading text-2xl font-extrabold"
+          className="font-heading -ml-2 flex size-11 items-center justify-center text-2xl font-extrabold"
           href={"/play" as Route}
         >
           ←

@@ -37,6 +37,7 @@ import type * as lib_budget from "../lib/budget.js";
 import type * as lib_commit from "../lib/commit.js";
 import type * as lib_config from "../lib/config.js";
 import type * as lib_credits from "../lib/credits.js";
+import type * as lib_guest_limit from "../lib/guest-limit.js";
 import type * as lib_notify from "../lib/notify.js";
 import type * as lib_play from "../lib/play.js";
 import type * as lib_results from "../lib/results.js";
@@ -90,6 +91,7 @@ import type * as words from "../words.js";
 "lib/commit": typeof lib_commit,
 "lib/config": typeof lib_config,
 "lib/credits": typeof lib_credits,
+"lib/guest-limit": typeof lib_guest_limit,
 "lib/notify": typeof lib_notify,
 "lib/play": typeof lib_play,
 "lib/results": typeof lib_results,

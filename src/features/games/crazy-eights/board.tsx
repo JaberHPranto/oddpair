@@ -35,7 +35,7 @@ function CardFace({
     <span
       className={cn(
         "flex flex-col items-center leading-none",
-        RED.has(suit) ? "text-coral" : "text-ink"
+        RED.has(suit) ? "text-coral-text" : "text-ink"
       )}
     >
       <span className={cn("font-display", big ? "text-4xl" : "text-xl")}>
@@ -95,7 +95,7 @@ function SuitButton({
       aria-label={SUIT_NAME[suit]}
       className={cn(
         "border-ink h-14 rounded-xl border-3 bg-white text-3xl",
-        RED.has(suit) && "text-coral"
+        RED.has(suit) && "text-coral-text"
       )}
       onClick={onClick}
       type="button"
@@ -159,7 +159,7 @@ export function CrazyEightsBoard({ view, seat, names, onMove }: BoardProps) {
           <span
             className={cn(
               "text-xs font-extrabold",
-              RED.has(board.suit) && "text-coral"
+              RED.has(board.suit) && "text-coral-text"
             )}
           >
             NOW: {SUIT_GLYPH[board.suit]} {SUIT_NAME[board.suit].toUpperCase()}

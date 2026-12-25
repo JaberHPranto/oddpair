@@ -68,7 +68,7 @@ function AnswerForm({ duoId }: { duoId: Id<"duos"> }) {
         </Button>
       </div>
       {error ? (
-        <p className="text-coral text-sm font-extrabold" role="alert">
+        <p className="text-coral-text text-sm font-extrabold" role="alert">
           {error}
         </p>
       ) : null}

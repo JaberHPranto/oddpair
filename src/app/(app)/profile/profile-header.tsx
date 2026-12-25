@@ -99,7 +99,7 @@ function Header({
         <CharacterAvatar id={character} size={72} />
       )}
       <div className="flex flex-1 flex-col">
-        <span className="font-heading text-[22px] font-extrabold">{name}</span>
+        <h1 className="font-heading text-[22px] font-extrabold">{name}</h1>
         <span className="text-sm font-semibold">
           {getAvatarCharacter(character).label} player
         </span>

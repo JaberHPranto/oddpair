@@ -18,6 +18,12 @@ describe("invite codes", () => {
     }
   });
 
+  it("maps each random byte to one alphabet letter", () => {
+    expect(generateInviteCode(new Uint8Array([0, 1, 31, 32, 255, 24]))).toBe(
+      "AB9A92"
+    );
+  });
+
   it("normalises what people type", () => {
     expect(normaliseInviteCode(" k7q·2xm ")).toBe("K7Q2XM");
     expect(normaliseInviteCode("k7q-2xm")).toBe("K7Q2XM");

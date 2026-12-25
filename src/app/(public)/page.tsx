@@ -151,7 +151,10 @@ export default function LandingPage() {
           src="/art/logo-pill.webp"
           width={475}
         />
-        <Link className="font-heading font-extrabold underline" href="/play">
+        <Link
+          className="font-heading py-3 font-extrabold underline"
+          href="/play"
+        >
           Open the app
         </Link>
       </header>
@@ -232,7 +235,12 @@ export default function LandingPage() {
         <h2 className="font-display text-[34px] leading-none" id="screens">
           Made for your phone
         </h2>
-        <div className="flex gap-4 overflow-x-auto pb-2">
+        <section
+          aria-label="App screenshots"
+          className="flex gap-4 overflow-x-auto pb-2"
+          // biome-ignore lint/a11y/noNoninteractiveTabindex: axe requires a scrollable region to be keyboard reachable
+          tabIndex={0}
+        >
           {SCREENS.map((screen) => (
             <Image
               alt={screen.alt}
@@ -243,7 +251,7 @@ export default function LandingPage() {
               width={780}
             />
           ))}
-        </div>
+        </section>
       </section>
 
       <section aria-labelledby="features" className="grid gap-4 md:grid-cols-4">
@@ -293,7 +301,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <footer className="border-ink flex flex-wrap justify-center gap-5 border-t-2 border-dashed pt-5 text-sm font-bold">
+      <footer className="border-ink flex flex-wrap justify-center gap-3 border-t-2 border-dashed pt-3 text-sm font-bold [&_a]:px-2 [&_a]:py-3">
         <Link href="/about">About</Link>
         <Link href="/terms">Terms</Link>
         <Link href="/privacy">Privacy</Link>

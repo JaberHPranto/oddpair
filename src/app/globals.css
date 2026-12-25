@@ -9,6 +9,10 @@
   --color-ink: #1e1e24;
   --color-ink-soft: #4a4a52;
   --color-ink-muted: #3a3a42;
+  /* Darker text versions of the bright tones, for AA contrast on paper. */
+  --color-coral-text: #b42318;
+  --color-mint-text: #0b6e5a;
+  --color-sky-text: #2856b8;
   --color-paper: #fff1da;
   --color-white: #ffffff;
   --color-coral: #ff5e5b;

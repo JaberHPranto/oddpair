@@ -98,7 +98,7 @@ function GuestForm({
           value={nickname}
         />
         {nickname && !check.ok ? (
-          <span className="text-coral px-2 text-sm font-extrabold">
+          <span className="text-coral-text px-2 text-sm font-extrabold">
             {describeNameProblem(check.problem)}
           </span>
         ) : null}
@@ -220,7 +220,9 @@ function Live({ code }: { code: string }) {
       }
       await signIn("anonymous").catch(() => {
         setPending(false);
-        setError("Couldn't start a guest session.");
+        setError(
+          "Couldn't start a guest session. Try again in a bit, or continue with Google."
+        );
       });
     },
     [doJoin, setGuestProfile, signIn, viewer.status]
@@ -282,7 +284,7 @@ function Live({ code }: { code: string }) {
       <p className="font-semibold">{game.howTo}</p>
 
       {error ? (
-        <p className="text-coral font-extrabold" role="alert">
+        <p className="text-coral-text font-extrabold" role="alert">
           {error}
         </p>
       ) : null}

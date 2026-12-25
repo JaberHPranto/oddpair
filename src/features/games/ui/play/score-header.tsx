@@ -79,12 +79,12 @@ export function ScoreHeader({
       <div className="flex items-center justify-between">
         <Link
           aria-label="Home"
-          className="font-heading text-xl font-extrabold"
+          className="font-heading -ml-2 flex size-11 items-center justify-center text-xl font-extrabold"
           href={"/play" as Route}
         >
           ←
         </Link>
-        <span className="font-heading font-extrabold">{game.name}</span>
+        <h1 className="font-heading text-base font-extrabold">{game.name}</h1>
         <span className="text-xs font-extrabold tracking-[0.15em]">
           {view.mode === "live" ? "LIVE" : null}
           {view.mode === "async" ? "TURNS" : null}

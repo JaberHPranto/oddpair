@@ -70,7 +70,7 @@ function Live({ sessionId }: { sessionId: Id<"sessions"> }) {
     <div className="flex flex-col gap-4">
       <header className="flex items-center justify-between">
         <Link
-          className="font-heading text-xl font-extrabold"
+          className="font-heading -ml-2 flex size-11 items-center justify-center text-xl font-extrabold"
           href={"/play" as Route}
         >
           ←
