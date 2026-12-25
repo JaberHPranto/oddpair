@@ -47,8 +47,22 @@ function score(guesses: number[] | null, answers: number[] | null) {
   return guesses.filter((guess, index) => guess === answers[index]).length;
 }
 
+/** Built-in questions plus admin ones the server put in `config.extra`. */
+function poolFor(config: KnowMeConfig): readonly KnowMeQuestion[] {
+  const { extra } = config as { extra?: unknown };
+  const added = Array.isArray(extra)
+    ? extra.filter(
+        (question): question is KnowMeQuestion =>
+          typeof question?.q === "string" &&
+          Array.isArray(question.options) &&
+          question.options.length === 4
+      )
+    : [];
+  return [...KNOW_ME_PACKS[config.pack].questions, ...added];
+}
+
 function questionsFor(state: KnowMeState): KnowMeQuestion[] {
-  const pool = KNOW_ME_PACKS[state.config.pack].questions;
+  const pool = poolFor(state.config);
   return state.questions.map((index) => pool[index] as KnowMeQuestion);
 }
 
@@ -75,7 +89,7 @@ export const knowMe: GameEngine<
   },
 
   init(config, _round, rng) {
-    const pool = KNOW_ME_PACKS[config.pack].questions;
+    const pool = poolFor(config);
     const questions = rng
       .shuffle(pool.map((_, index) => index))
       .slice(0, Math.min(config.count, pool.length));

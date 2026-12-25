@@ -101,7 +101,7 @@ Goal: 9 rule-based launch games playable end to end. Each game = engine + tests 
 - [x] Crazy Eights Duo (deck, shedding rules, custom deck art) 🧪
 - [x] Memory Match (board sizes, themed card sets) 🧪
 - [x] Couple Trivia (curated packs, head-to-head scoring) 🧪
-- [x] Bundled compound list + super-user custom words (`convex/words.ts`; admin UI in M6)
+- [x] Bundled compound list + super-user custom words (admin → Games & words)
 
 ## M4 · Social layer ✅
 
@@ -143,20 +143,20 @@ Goal: AI games on a monthly credit allowance that can't run up the bill.
 - [x] Response cache (game + prompt hash) where safe
 - [x] Story Spark: chunked text to Convex so both phones see it live; character-led choices; save as highlight 📱
 
-## M6 · Admin console (desktop-first)
+## M6 · Admin console (desktop-first) ✅
 
 Goal: run the app without touching code.
 
-- [ ] Super-user-only route + server checks on every admin function; audit log entry per change 🔒
-- [ ] Overview: AI spend vs backstop, credits spent, sign-ups, invites sent vs joined, active duos
-- [ ] Users: search, view duos and activity, suspend, revoke sessions, delete
-- [ ] Credits: balances and ledger per user, grant/remove bonus credits (incl. self), default monthly allowance
-- [ ] AI cost monitoring: by game, model; tokens in/out; cost per credit; kill switch
-- [ ] Games & config: enable/disable, schema-driven config editor (incl. credit costs) with rollback
-- [ ] Questions & content: CRUD, tags, Couple flag, CSV/JSON import/export, sticker packs
-- [ ] Rate limits & abuse: edit limits, blocked requests, moderation review queue, new-account signals
-- [ ] Feature flags: boolean / percentage, target by role or user
-- [ ] Announcements: markdown + image, audience, schedule, pin
+- [x] Super-user-only route + server checks on every admin function; audit log entry per change 🔒
+- [x] Overview: AI spend vs backstop, credits spent, sign-ups, invites sent vs joined, active duos
+- [x] Users: search, view duos and activity, suspend, revoke sessions, delete
+- [x] Credits: balances and ledger per user, grant/remove bonus credits (incl. self), default monthly allowance
+- [x] AI cost monitoring: by game, model; tokens in/out; cost per credit; kill switch
+- [x] Games & config: enable/disable, schema-driven config editor (incl. credit costs) with rollback
+- [x] Questions & content: CRUD, tags, Couple flag, CSV/JSON import/export, sticker packs
+- [x] Rate limits & abuse: edit limits, blocked requests, moderation review queue, new-account signals
+- [x] Feature flags: boolean / percentage, target by role or user
+- [x] Announcements: markdown + image, audience, schedule, pin
 
 ## M7 · Public site, SEO & sharing
 

@@ -1,5 +1,5 @@
 import { ConvexError, v } from "convex/values";
-import { dailyPromptFor as promptFor } from "../src/features/daily/prompt";
+import { dailyPromptFor } from "../src/features/daily/prompt";
 import { dhakaDay } from "../src/lib/dhaka-time";
 import { containsProfanity } from "../src/lib/moderation/profanity";
 import type { Doc, Id } from "./_generated/dataModel";
@@ -14,6 +14,17 @@ import {
 
 const MAX_LENGTH = 280;
 const JOURNAL_DAYS = 60;
+
+/** Admin-added daily prompts are mixed in with the built-in ones. */
+async function promptsFor(ctx: QueryCtx) {
+  const rows = await ctx.db
+    .query("questions")
+    .withIndex("deck", (q) => q.eq("deck", "daily").eq("active", true))
+    .take(500);
+  // Sorted by creation so every day's pick stays stable as prompts are added.
+  const extra = rows.map((row) => row.prompt);
+  return (duoId: string, day: string) => dailyPromptFor(duoId, day, extra);
+}
 
 async function requireDuoMember(
   ctx: QueryCtx,
@@ -45,13 +56,14 @@ export const today = query({
     const user = await requireOnboardedPlayer(ctx);
     const duo = await requireDuoMember(ctx, duoId, user._id);
     const day = dhakaDay(Date.now());
+    const promptFor = await promptsFor(ctx);
     const answers = await answersFor(ctx, duoId, day);
     const mine = answers.find((entry) => entry.userId === user._id) ?? null;
     const theirs = answers.find((entry) => entry.userId !== user._id) ?? null;
     const partner = await ctx.db.get(partnerOf(duo, user._id));
     return {
       day,
-      prompt: promptFor(duoId, day),
+      prompt: mine?.prompt ?? theirs?.prompt ?? promptFor(duoId, day),
       partner: partner ? toPublicProfile(partner) : null,
       myAnswer: mine?.text ?? null,
       partnerAnswered: theirs !== null,
@@ -91,11 +103,18 @@ export const answer = mutation({
         message: "You've answered today",
       });
     }
+    // Keep the prompt the partner already saw, if they answered first.
+    const partnerAnswer = await ctx.db
+      .query("dailyAnswers")
+      .withIndex("duo_day", (q) => q.eq("duoId", duoId).eq("day", day))
+      .first();
+    const prompt = partnerAnswer?.prompt ?? (await promptsFor(ctx))(duoId, day);
     await ctx.db.insert("dailyAnswers", {
       duoId,
       day,
       userId: user._id,
       text: clean,
+      prompt,
     });
     const duo = await ctx.db.get(duoId);
     if (duo) {
@@ -113,6 +132,7 @@ export const answer = mutation({
 export const journal = query({
   args: { duoId: v.id("duos") },
   handler: async (ctx, { duoId }) => {
+    const promptFor = await promptsFor(ctx);
     const user = await requireOnboardedPlayer(ctx);
     await requireDuoMember(ctx, duoId, user._id);
     const rows = await ctx.db
@@ -128,7 +148,9 @@ export const journal = query({
       .filter(([, entries]) => entries.length === 2)
       .map(([day, entries]) => ({
         day,
-        prompt: promptFor(duoId, day),
+        prompt:
+          entries.find((entry) => entry.prompt)?.prompt ??
+          promptFor(duoId, day),
         mine: entries.find((entry) => entry.userId === user._id)?.text ?? "",
         theirs: entries.find((entry) => entry.userId !== user._id)?.text ?? "",
       }));

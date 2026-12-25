@@ -6,7 +6,6 @@ import type { Id } from "./_generated/dataModel";
 import schema from "./schema";
 
 const modules = import.meta.glob("./**/*.ts");
-const RATE_LIMITED = /RATE_LIMITED/u;
 
 function setup() {
   const t = convexTest(schema, modules);
@@ -146,9 +145,13 @@ describe("reactions", () => {
       // biome-ignore lint/performance/noAwaitInLoops: rate limit is about order
       await h.as(a).mutation(api.reactions.send, { sessionId, sticker: "🔥" });
     }
-    await expect(
-      h.as(a).mutation(api.reactions.send, { sessionId, sticker: "🔥" })
-    ).rejects.toThrow(RATE_LIMITED);
+    expect(
+      await h.as(a).mutation(api.reactions.send, { sessionId, sticker: "🔥" })
+    ).toMatchObject({ ok: false });
+    const events = await h.t.run((ctx) =>
+      ctx.db.query("abuseEvents").collect()
+    );
+    expect(events[0]).toMatchObject({ kind: "reaction-rate-limit", userId: a });
     expect(
       await h.as(b).query(api.reactions.recent, { sessionId })
     ).toHaveLength(6);

@@ -3,6 +3,7 @@ import { checkNickname, checkUsername } from "../src/features/accounts/names";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
 import { mutation, query } from "./_generated/server";
 import { deleteGuest } from "./guests";
+import { deleteUserData } from "./lib/accounts";
 import { recordOnDuo } from "./lib/play";
 import { syncRankVisibility } from "./lib/results";
 import { getViewer, requirePlayer, requireUser } from "./lib/viewer";
@@ -341,47 +342,6 @@ export const deleteAccount = mutation({
   args: { confirm: v.literal("DELETE") },
   handler: async (ctx) => {
     const user = await requirePlayer(ctx);
-    const userId = user._id;
-    const tables = await Promise.all([
-      ctx.db
-        .query("matchResults")
-        .withIndex("user", (q) => q.eq("userId", userId))
-        .collect(),
-      ctx.db
-        .query("scores")
-        .withIndex("user", (q) => q.eq("userId", userId))
-        .collect(),
-      ctx.db
-        .query("favorites")
-        .withIndex("userId", (q) => q.eq("userId", userId))
-        .collect(),
-      ctx.db
-        .query("presence")
-        .withIndex("userId", (q) => q.eq("userId", userId))
-        .collect(),
-      ctx.db
-        .query("pushSubscriptions")
-        .withIndex("user", (q) => q.eq("userId", userId))
-        .collect(),
-      ctx.db
-        .query("highlightMembers")
-        .withIndex("user", (q) => q.eq("userId", userId))
-        .collect(),
-      ctx.db
-        .query("dailyAnswers")
-        .withIndex("user", (q) => q.eq("userId", userId))
-        .collect(),
-      ctx.db
-        .query("duos")
-        .withIndex("userA", (q) => q.eq("userA", userId))
-        .collect(),
-      ctx.db
-        .query("duos")
-        .withIndex("userB", (q) => q.eq("userB", userId))
-        .collect(),
-    ]);
-    await Promise.all(tables.flat().map((row) => ctx.db.delete(row._id)));
-    // Reuses the guest cleanup for auth sessions, tokens, accounts and the user row.
-    await deleteGuest(ctx, userId);
+    await deleteUserData(ctx, user._id);
   },
 });

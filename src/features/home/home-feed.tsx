@@ -16,6 +16,7 @@ import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { getGame, MODE_LABELS } from "../games/catalog";
 import { GameGlyph } from "../games/ui/game-glyph";
+import { AnnouncementCard } from "./announcement-card";
 
 type Challenge = FunctionReturnType<typeof api.invites.myChallenges>[number];
 type ActiveGame = FunctionReturnType<typeof api.sessions.active>[number];
@@ -159,6 +160,7 @@ export function HomeFeed() {
 
   return (
     <div className="flex flex-col gap-4">
+      <AnnouncementCard />
       {challenges.map((challenge) => (
         <ChallengeCard challenge={challenge} key={challenge.id} />
       ))}

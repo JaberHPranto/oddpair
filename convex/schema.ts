@@ -171,6 +171,8 @@ export default defineSchema({
     day: v.string(),
     userId: v.id("users"),
     text: v.string(),
+    /** The prompt as shown that day, so the journal never changes. */
+    prompt: v.optional(v.string()),
   })
     .index("duo_day", ["duoId", "day"])
     .index("duo_user_day", ["duoId", "userId", "day"])
@@ -344,6 +346,67 @@ export default defineSchema({
     status: v.union(v.literal("open"), v.literal("ok"), v.literal("removed")),
     at: v.number(),
   }).index("status", ["status", "at"]),
+
+  /** Previous values of `appConfig` keys, for rollback. */
+  configHistory: defineTable({
+    key: v.string(),
+    value: v.any(),
+    previous: v.optional(v.any()),
+    by: v.id("users"),
+    at: v.number(),
+  }).index("key", ["key", "at"]),
+
+  /** Questions added from the admin console, mixed into the built-in decks. */
+  questions: defineTable({
+    deck: v.union(
+      v.literal("this-or-that"),
+      v.literal("know-me"),
+      v.literal("trivia"),
+      v.literal("daily")
+    ),
+    prompt: v.string(),
+    options: v.array(v.string()),
+    answer: v.optional(v.number()),
+    pack: v.optional(v.string()),
+    tags: v.array(v.string()),
+    couple: v.boolean(),
+    active: v.boolean(),
+    at: v.number(),
+  }).index("deck", ["deck", "active"]),
+
+  /** Refused or suspicious requests, for the abuse screen. */
+  abuseEvents: defineTable({
+    kind: v.string(),
+    userId: v.optional(v.id("users")),
+    detail: v.optional(v.string()),
+    at: v.number(),
+  }).index("at", ["at"]),
+
+  featureFlags: defineTable({
+    key: v.string(),
+    enabled: v.boolean(),
+    /** 0–100: share of players who get it (stable per player). */
+    percentage: v.number(),
+    roles: v.array(v.string()),
+    userIds: v.array(v.id("users")),
+    description: v.optional(v.string()),
+  }).index("key", ["key"]),
+
+  announcements: defineTable({
+    title: v.string(),
+    body: v.string(),
+    imageId: v.optional(v.id("_storage")),
+    audience: v.union(
+      v.literal("all"),
+      v.literal("players"),
+      v.literal("guests")
+    ),
+    startsAt: v.number(),
+    endsAt: v.optional(v.number()),
+    pinned: v.boolean(),
+    createdBy: v.id("users"),
+    at: v.number(),
+  }).index("startsAt", ["startsAt"]),
 
   /** Every super-user change, for accountability. */
   auditLog: defineTable({

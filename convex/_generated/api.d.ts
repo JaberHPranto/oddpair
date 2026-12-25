@@ -9,18 +9,30 @@
    */
   
   import type { ApiFromModules, FilterApi, FunctionReference } from "convex/server";
-  import type * as ai from "../ai.js";
+  import type * as admin_abuse from "../admin/abuse.js";
+import type * as admin_ai from "../admin/ai.js";
+import type * as admin_announcements from "../admin/announcements.js";
+import type * as admin_config from "../admin/config.js";
+import type * as admin_content from "../admin/content.js";
+import type * as admin_flags from "../admin/flags.js";
+import type * as admin_overview from "../admin/overview.js";
+import type * as admin_users from "../admin/users.js";
+import type * as ai from "../ai.js";
+import type * as announcements from "../announcements.js";
 import type * as auth from "../auth.js";
 import type * as credits from "../credits.js";
 import type * as crons from "../crons.js";
 import type * as daily from "../daily.js";
 import type * as duos from "../duos.js";
 import type * as favorites from "../favorites.js";
+import type * as flags from "../flags.js";
 import type * as guests from "../guests.js";
 import type * as highlights from "../highlights.js";
 import type * as http from "../http.js";
 import type * as invites from "../invites.js";
+import type * as lib_accounts from "../lib/accounts.js";
 import type * as lib_ai_flow from "../lib/ai-flow.js";
+import type * as lib_audit from "../lib/audit.js";
 import type * as lib_budget from "../lib/budget.js";
 import type * as lib_commit from "../lib/commit.js";
 import type * as lib_config from "../lib/config.js";
@@ -49,18 +61,30 @@ import type * as words from "../words.js";
    * ```
    */
   declare const fullApi: ApiFromModules<{
-    "ai": typeof ai,
+    "admin/abuse": typeof admin_abuse,
+"admin/ai": typeof admin_ai,
+"admin/announcements": typeof admin_announcements,
+"admin/config": typeof admin_config,
+"admin/content": typeof admin_content,
+"admin/flags": typeof admin_flags,
+"admin/overview": typeof admin_overview,
+"admin/users": typeof admin_users,
+"ai": typeof ai,
+"announcements": typeof announcements,
 "auth": typeof auth,
 "credits": typeof credits,
 "crons": typeof crons,
 "daily": typeof daily,
 "duos": typeof duos,
 "favorites": typeof favorites,
+"flags": typeof flags,
 "guests": typeof guests,
 "highlights": typeof highlights,
 "http": typeof http,
 "invites": typeof invites,
+"lib/accounts": typeof lib_accounts,
 "lib/ai-flow": typeof lib_ai_flow,
+"lib/audit": typeof lib_audit,
 "lib/budget": typeof lib_budget,
 "lib/commit": typeof lib_commit,
 "lib/config": typeof lib_config,

@@ -121,12 +121,46 @@ async function withServerConfig(
   gameId: Doc<"sessions">["gameId"],
   config: Record<string, unknown>
 ) {
-  if (gameId !== "word-chain") {
+  if (gameId === "word-chain") {
+    const custom = await ctx.db.query("customWords").take(2000);
+    return { ...config, extraPairs: custom.map((row) => row.pair) };
+  }
+  const deck = QUESTION_DECKS[gameId];
+  if (!deck) {
     return config;
   }
-  const custom = await ctx.db.query("customWords").take(2000);
-  return { ...config, extraPairs: custom.map((row) => row.pair) };
+  const rows = await ctx.db
+    .query("questions")
+    .withIndex("deck", (q) => q.eq("deck", deck).eq("active", true))
+    .take(500);
+  const fits = rows.filter((row) => {
+    if (gameId === "couple-trivia") {
+      return (row.pack ?? "general") === config.pack;
+    }
+    if (gameId === "know-me") {
+      return row.couple === (config.pack === "couple");
+    }
+    return true;
+  });
+  const extra =
+    gameId === "know-me"
+      ? fits.map((row) => ({ q: row.prompt, options: row.options }))
+      : fits.map((row) => ({
+          prompt: row.prompt,
+          options: row.options,
+          answer: row.answer,
+        }));
+  return { ...config, extra };
 }
+
+/** Admin question decks that feed each game. */
+const QUESTION_DECKS: Partial<
+  Record<Doc<"sessions">["gameId"], "this-or-that" | "know-me" | "trivia">
+> = {
+  "this-or-that": "this-or-that",
+  "know-me": "know-me",
+  "couple-trivia": "trivia",
+};
 
 /**
  * Starts a game. Only registered, onboarded players can host. Creates either

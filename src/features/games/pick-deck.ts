@@ -49,6 +49,20 @@ interface Options<Config> {
   scoring: "correct" | "agree";
 }
 
+/** Cards added by the server from admin questions (`config.extra`). */
+function extraCards(config: unknown): PickCard[] {
+  const extra = (config as { extra?: unknown } | null)?.extra;
+  if (!Array.isArray(extra)) {
+    return [];
+  }
+  return extra.filter(
+    (card): card is PickCard =>
+      typeof card?.prompt === "string" &&
+      Array.isArray(card.options) &&
+      card.options.every((o: unknown) => typeof o === "string")
+  );
+}
+
 export function createPickDeckEngine<Config>(
   options: Options<Config>
 ): GameEngine<
@@ -57,8 +71,12 @@ export function createPickDeckEngine<Config>(
   PickDeckMove,
   PickDeckView<Config>
 > {
+  const fullDeck = (config: Config) => [
+    ...options.deck(config),
+    ...extraCards(config),
+  ];
   const cardAt = (state: PickDeckState<Config>, index: number) =>
-    options.deck(state.config)[state.cards[index] as number] as PickCard;
+    fullDeck(state.config)[state.cards[index] as number] as PickCard;
   const done = (state: PickDeckState<Config>) =>
     state.index >= state.cards.length;
 
@@ -93,7 +111,7 @@ export function createPickDeckEngine<Config>(
     parseConfig: options.parseConfig,
 
     init(config, _round, rng: Rng) {
-      const deck = options.deck(config);
+      const deck = fullDeck(config);
       const order = rng.shuffle(deck.map((_, index) => index));
       const cards = order.slice(
         0,

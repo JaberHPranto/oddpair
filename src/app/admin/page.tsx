@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AdminConsole } from "@/features/admin/ui/admin-console";
 
 export const metadata: Metadata = {
   title: "Admin",
@@ -6,12 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function AdminPage() {
-  return (
-    <main className="mx-auto max-w-5xl p-6">
-      <h1 className="font-heading text-3xl font-extrabold">Admin console</h1>
-      <p className="text-ink-soft mt-2 font-medium">
-        Super-user tools arrive in M6.
-      </p>
-    </main>
-  );
+  return <AdminConsole />;
 }

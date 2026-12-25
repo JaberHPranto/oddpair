@@ -46,6 +46,7 @@ function TrayButton({
 /** The 😊 button and its sticker tray. */
 export function ReactionTray({ sessionId }: { sessionId: Id<"sessions"> }) {
   const send = useMutation(api.reactions.send);
+  const enabledPacks = useQuery(api.reactions.packs) ?? ["duo", "mood"];
   const [open, setOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const show = useCallback(() => setOpen(true), []);
@@ -55,8 +56,8 @@ export function ReactionTray({ sessionId }: { sessionId: Id<"sessions"> }) {
       setOpen(false);
       vibrate("reaction");
       try {
-        await send({ sessionId, sticker });
-        setNotice(null);
+        const result = await send({ sessionId, sticker });
+        setNotice(result.ok ? null : result.message);
       } catch (error) {
         const message =
           error instanceof ConvexError
@@ -92,18 +93,20 @@ export function ReactionTray({ sessionId }: { sessionId: Id<"sessions"> }) {
             <TrayButton key={value} onSend={onSend} value={value} />
           ))}
         </div>
-        {REACTION_PACKS.map((pack) => (
-          <div className="flex flex-col gap-2" key={pack.id}>
-            <span className="text-xs font-extrabold tracking-[0.15em]">
-              {pack.label.toUpperCase()}
-            </span>
-            <div className="grid grid-cols-4 gap-2">
-              {pack.stickers.map((value) => (
-                <TrayButton key={value} onSend={onSend} value={value} />
-              ))}
+        {REACTION_PACKS.filter((pack) => enabledPacks.includes(pack.id)).map(
+          (pack) => (
+            <div className="flex flex-col gap-2" key={pack.id}>
+              <span className="text-xs font-extrabold tracking-[0.15em]">
+                {pack.label.toUpperCase()}
+              </span>
+              <div className="grid grid-cols-4 gap-2">
+                {pack.stickers.map((value) => (
+                  <TrayButton key={value} onSend={onSend} value={value} />
+                ))}
+              </div>
             </div>
-          </div>
-        ))}
+          )
+        )}
       </Sheet>
     </>
   );

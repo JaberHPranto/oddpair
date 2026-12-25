@@ -140,7 +140,11 @@ For **each** game: play once in every supported mode (Together / Duo live / Duo 
 | 5.9  | 📱 Story Spark on two phones                              | Text streams on both at once                                                          |
 | 5.10 | Check `aiCalls`                                           | Tokens and USD cost recorded per call                                                 |
 
-## M6 · Admin console ⏳
+## M6 · Admin console ✅
+
+**Automated:** `convex/admin.test.ts` (every admin function refuses normal players; config validation, audit and rollback; turning a game off calls off its games; search, suspend + sign-out, delete; question import with row errors feeding games; flags by player; announcements by audience and schedule), `src/features/admin/*.test.ts` (config schema, rollout buckets, CSV/JSON import-export), `src/components/ui/markdown.test.tsx`.
+
+Open `/admin` signed in as the `SUPER_USER_EMAIL` account.
 
 | #   | Flow                               | Expected                                             |
 | --- | ---------------------------------- | ---------------------------------------------------- |
