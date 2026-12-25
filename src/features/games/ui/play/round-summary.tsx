@@ -1,17 +1,56 @@
 import { Card } from "@/components/ui/card";
+import type { BattleshipView } from "../../battleship/engine";
+import { FLEET } from "../../battleship/engine";
 import type { CodeBreakerView } from "../../code-breaker/engine";
+import type { LoveLanguage } from "../../content/love-languages";
+import { LOVE_LANGUAGE_INFO } from "../../content/love-languages";
 import type { CrazyEightsView } from "../../crazy-eights/engine";
 import type { DotsBoxesView } from "../../dots-boxes/engine";
 import type { FirstLastView } from "../../first-last/engine";
 import type { HangmanView } from "../../hangman-duo/engine";
 import type { HigherLowerView } from "../../higher-lower/engine";
 import type { KnowMeView } from "../../know-me/engine";
+import { ProfileBars } from "../../love-language/board";
+import type { LoveLanguageView } from "../../love-language/engine";
+import { topOf } from "../../love-language/engine";
 import type { MemoryView } from "../../memory-match/engine";
 import type { PickDeckView } from "../../pick-deck";
 import type { SecretWordView } from "../../secret-word/engine";
+import type { SpeedTapView } from "../../speed-tap/engine";
 import type { StorySparkView } from "../../story-spark/engine";
+import type { TruthDareView } from "../../truth-dare/engine";
 import type { WordChainView } from "../../word-chain/engine";
 import type { SessionView } from "./types";
+
+const languageNames = (languages: LoveLanguage[]) =>
+  languages.map((language) => LOVE_LANGUAGE_INFO[language].name).join(" & ");
+
+function bestTime(times: number[]) {
+  const real = times.filter((ms) => ms > 0);
+  return real.length > 0 ? `${Math.min(...real)} ms` : "no clean taps";
+}
+
+function loveLanguageLines(
+  board: LoveLanguageView,
+  names: [string, string]
+): string[] {
+  if (!board.profiles) {
+    return [];
+  }
+  const { profiles, guesses, correct } = board;
+  return ([0, 1] as const).flatMap((seat) => {
+    const guess = guesses?.[seat];
+    const verdict = correct?.[seat] ? "spot on!" : "not quite";
+    return [
+      `${names[seat]}: ${languageNames(topOf(profiles[seat]))}`,
+      ...(guess
+        ? [
+            `${names[seat]} guessed ${LOVE_LANGUAGE_INFO[guess].name}, ${verdict}`,
+          ]
+        : []),
+    ];
+  });
+}
 
 const WORD_CHAIN_END = {
   challenged: "a challenged word",
@@ -108,6 +147,28 @@ export function summaryLines(
         : "";
       return [`Chain of ${fl.chain.length} words.${reason}`];
     }
+    case "battleship": {
+      const bs = board as BattleshipView;
+      const total = FLEET.reduce((sum, length) => sum + length, 0);
+      const found = bs.myShots.filter((shot) => shot.hit).length;
+      const lost = bs.theirShots.filter((shot) => shot.hit).length;
+      return [`Hearts found: you ${found}/${total}, them ${lost}/${total}`];
+    }
+    case "speed-tap": {
+      const st = board as SpeedTapView;
+      return [
+        `Best taps: ${names[0]} ${bestTime(st.finished.map((row) => row[0]))} · ${names[1]} ${bestTime(st.finished.map((row) => row[1]))}`,
+      ];
+    }
+    case "truth-dare": {
+      const td = board as TruthDareView;
+      const skipped = td.history.filter((card) => card.skipped).length;
+      return [
+        `${td.history.length} cards played${skipped ? `, ${skipped} skipped` : ""}.`,
+      ];
+    }
+    case "love-language":
+      return loveLanguageLines(board as LoveLanguageView, names);
     default:
       return [];
   }
@@ -125,11 +186,27 @@ export function RoundSummary({
   if (text.length === 0) {
     return null;
   }
+  const love =
+    view.gameId === "love-language"
+      ? (view.board as LoveLanguageView | null)?.profiles
+      : null;
   return (
     <Card className="p-3 text-center font-bold" shadow="sm" tone="white">
       {text.map((line) => (
         <p key={line}>{line}</p>
       ))}
+      {love ? (
+        <div className="mt-3 flex flex-col gap-3 text-left">
+          {([0, 1] as const).map((seat) => (
+            <div className="flex flex-col gap-1.5" key={seat}>
+              <span className="text-xs font-extrabold tracking-[0.15em]">
+                {names[seat].toUpperCase()}
+              </span>
+              <ProfileBars profile={love[seat]} />
+            </div>
+          ))}
+        </div>
+      ) : null}
     </Card>
   );
 }

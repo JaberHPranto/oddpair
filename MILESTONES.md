@@ -198,14 +198,14 @@ Goal: installed on phones and used by real duos.
 - [x] Secret Word Duel
 - [x] First & Last
 - [x] Hangman Duo
-- [ ] Truth or Dare: Couples (sweet + funny deck)
-- [ ] Love Language Quiz
+- [x] Truth or Dare: Couples (sweet + funny deck)
+- [x] Love Language Quiz
 - [ ] Doodle Guess (canvas + stroke sync)
 - [ ] Draw Together
 - [x] Connect Four
 - [x] Dots and Boxes
-- [ ] Battleship Hearts
-- [ ] Speed Tap / Reflex
+- [x] Battleship Hearts
+- [x] Speed Tap / Reflex
 - [ ] Sliding / Jigsaw Photo Puzzle
 - [ ] Characters: outfits + milestone unlocks
 - [ ] Memories extras: photo uploads, "On this day", memory export
