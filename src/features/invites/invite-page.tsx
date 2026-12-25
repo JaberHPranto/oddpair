@@ -33,11 +33,15 @@ const CLOSED: Record<string, string> = {
   full: "This game is already full",
   cancelled: "This game was called off",
   "not-for-you": "This challenge is for someone else",
+  "registered-only": "This game needs a free account",
 };
 
 function joinError(error: unknown) {
   if (error instanceof ConvexError) {
     const { code } = error.data as { code?: string };
+    if (code === "REGISTERED_ONLY") {
+      return CLOSED["registered-only"] as string;
+    }
     if (code?.startsWith("INVITE_")) {
       return (
         CLOSED[
@@ -315,7 +319,14 @@ function Live({ code }: { code: string }) {
               </span>
             </>
           ) : null}
-          <GuestForm onSubmit={playAsGuest} pending={pending} />
+          {info.guestsAllowed ? (
+            <GuestForm onSubmit={playAsGuest} pending={pending} />
+          ) : (
+            <p className="text-center font-bold">
+              This pack is for two signed-in players. Continue with Google to
+              join.
+            </p>
+          )}
         </>
       ) : null}
     </div>

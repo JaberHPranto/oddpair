@@ -91,15 +91,15 @@ Goal: start any game, invite one person, play, see who won.
 Goal: 9 rule-based launch games playable end to end. Each game = engine + tests + UI + config defaults.
 
 - [x] Code Breaker (digits 3–5, repeats toggle, per-digit marks) 🧪 — built in M2 as the reference game
-- [ ] Higher or Lower (range config, auto hints, role swap) 🧪
-- [ ] Word Chain (compound/phrase list, accept/challenge, turn timer) 🧪
-- [ ] This or That (prompt deck, agreement reveal) 🧪
-- [ ] How Well Do You Know Me (answer + guess rounds; Couple: both logged in) 🧪
+- [x] Higher or Lower (range config, auto hints, role swap) 🧪
+- [x] Word Chain (compound/phrase list, accept/challenge, turn timer) 🧪
+- [x] This or That (prompt deck, agreement reveal) 🧪
+- [x] How Well Do You Know Me (answer + guess rounds; Couple: both logged in) 🧪
 - [ ] Daily Question (per duo, one prompt/day, unlock when both answer, journal) 🧪
-- [ ] Crazy Eights Duo (deck, shedding rules, custom deck art) 🧪
-- [ ] Memory Match (board sizes, themed card sets) 🧪
-- [ ] Couple Trivia (curated packs, head-to-head scoring) 🧪
-- [ ] Bundled English word list + super-user custom words
+- [x] Crazy Eights Duo (deck, shedding rules, custom deck art) 🧪
+- [x] Memory Match (board sizes, themed card sets) 🧪
+- [x] Couple Trivia (curated packs, head-to-head scoring) 🧪
+- [x] Bundled compound list + super-user custom words (`convex/words.ts`; admin UI in M6)
 
 ## M4 · Social layer
 

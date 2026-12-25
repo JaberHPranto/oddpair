@@ -1,4 +1,5 @@
 import { ConvexError, v } from "convex/values";
+import { getGame } from "../src/features/games/catalog";
 import { normaliseInviteCode } from "../src/features/invites/code";
 import type { Doc } from "./_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
@@ -92,6 +93,10 @@ export const lookup = query({
       config: session.config,
       host: toPublicProfile(host),
       expiresAt: invite.expiresAt,
+      guestsAllowed: (() => {
+        const rule = getGame(session.gameId).registeredOnly;
+        return !(rule && session.config?.[rule.key] === rule.value);
+      })(),
     };
   },
 });
@@ -116,6 +121,14 @@ export const join = mutation({
       return { sessionId: session._id };
     }
     const now = Date.now();
+    const rule = session ? getGame(session.gameId).registeredOnly : undefined;
+    if (
+      user.isAnonymous &&
+      rule &&
+      session?.config?.[rule.key] === rule.value
+    ) {
+      throw new ConvexError({ code: "REGISTERED_ONLY" });
+    }
     const status = statusFor(invite, session, user, now);
     if (status !== "open" || !session || session.status !== "waiting") {
       if (status === "expired" && invite.status === "open") {

@@ -23,10 +23,20 @@ export type GameCategory = "word" | "puzzle" | "couple" | "cards";
 
 export type ConfigOption =
   | { key: string; label: string; kind: "stepper"; min: number; max: number }
-  | { key: string; label: string; kind: "toggle"; note?: string };
+  | { key: string; label: string; kind: "toggle"; note?: string }
+  | {
+      key: string;
+      label: string;
+      kind: "choice";
+      choices: readonly { value: string | number; label: string }[];
+    };
 
 export interface GameMeta {
   category: GameCategory;
+  /** Cooperative games (no winner) never count towards ranks. */
+  competitive: boolean;
+  /** False when nothing is secret, so one-phone mode skips the hand-over. */
+  hiddenInfo?: boolean;
   howTo: string;
   id: string;
   minutes: number;
@@ -34,6 +44,8 @@ export interface GameMeta {
   name: string;
   options: readonly ConfigOption[];
   playable: boolean;
+  /** Needs two signed-in players for this option value (e.g. the Couple pack). */
+  registeredOnly?: { key: string; value: string };
   sticker: StickerName;
   tagline: string;
   tone: Tone;
@@ -62,104 +74,227 @@ export const GAMES = [
       },
     ],
     playable: true,
+    competitive: true,
     usesAi: false,
   },
   {
     id: "higher-lower",
     name: "Higher or Lower",
     tagline: "Guess the number in the fewest tries",
-    howTo: "One picks a number, the other guesses. Hints say higher or lower.",
+    howTo:
+      "Both pick a secret number, then take turns guessing the other's. Every guess gets a hint: higher or lower. Fewest guesses wins.",
     category: "puzzle",
     tone: "sun",
     sticker: "duo-thinking",
     minutes: 5,
     modes: GAME_MODES,
-    options: [],
-    playable: false,
+    options: [
+      {
+        key: "max",
+        label: "Range",
+        kind: "choice",
+        choices: [
+          { value: 50, label: "1–50" },
+          { value: 100, label: "1–100" },
+          { value: 1000, label: "1–1000" },
+        ],
+      },
+    ],
+    playable: true,
+    competitive: true,
     usesAi: false,
   },
   {
     id: "word-chain",
     name: "Word Chain",
     tagline: "Front → Door → Bell",
-    howTo: "Each word must join the last one to make a compound or phrase.",
+    howTo:
+      "Each word must join the last one into a compound or phrase. Known pairs count at once; anything else, the other player accepts or challenges. A failed challenge, a pass or running out of time loses the round.",
     category: "word",
     tone: "mint",
     sticker: "duo-cards",
     minutes: 6,
     modes: GAME_MODES,
-    options: [],
-    playable: false,
+    options: [
+      {
+        key: "turnSeconds",
+        label: "Turn timer",
+        kind: "choice",
+        choices: [
+          { value: 20, label: "20 s" },
+          { value: 30, label: "30 s" },
+          { value: 60, label: "60 s" },
+          { value: 0, label: "Off" },
+        ],
+      },
+    ],
+    hiddenInfo: false,
+    playable: true,
+    competitive: true,
     usesAi: false,
   },
   {
     id: "this-or-that",
     name: "This or That",
     tagline: "See how often you agree",
-    howTo: "Both pick an option, then reveal together.",
+    howTo:
+      "Both pick one of two, then reveal together. No winner, just how in sync you are.",
     category: "couple",
     tone: "bubblegum",
     sticker: "mood-confused",
     minutes: 4,
     modes: GAME_MODES,
-    options: [],
-    playable: false,
+    options: [
+      {
+        key: "count",
+        label: "Questions",
+        kind: "choice",
+        choices: [
+          { value: 5, label: "5" },
+          { value: 10, label: "10" },
+          { value: 15, label: "15" },
+        ],
+      },
+    ],
+    playable: true,
+    competitive: false,
     usesAi: false,
   },
   {
     id: "know-me",
     name: "How Well Do You Know Me",
     tagline: "Answer, then guess each other's",
-    howTo: "Answer about yourself, then guess what they said.",
+    howTo:
+      "First answer the questions about yourself. Then guess what the other said. A point for every right guess.",
     category: "couple",
     tone: "grape",
     sticker: "mood-blush",
     minutes: 8,
-    modes: GAME_MODES,
-    options: [],
-    playable: false,
+    modes: ["live", "async"],
+    options: [
+      {
+        key: "pack",
+        label: "Pack",
+        kind: "choice",
+        choices: [
+          { value: "classic", label: "Classic" },
+          { value: "couple", label: "Couple" },
+        ],
+      },
+      {
+        key: "count",
+        label: "Questions",
+        kind: "choice",
+        choices: [
+          { value: 5, label: "5" },
+          { value: 8, label: "8" },
+        ],
+      },
+    ],
+    registeredOnly: { key: "pack", value: "couple" },
+    playable: true,
+    competitive: true,
     usesAi: false,
   },
   {
     id: "crazy-eights",
     name: "Crazy Eights Duo",
     tagline: "Shed your hand first",
-    howTo: "Match suit or number; eights change the suit.",
+    howTo:
+      "Match the top card's suit or number. Eights are wild and pick the next suit. Can't play? Draw one. First to empty their hand wins.",
     category: "cards",
     tone: "sky",
     sticker: "duo-gaming",
     minutes: 10,
-    modes: GAME_MODES,
-    options: [],
-    playable: false,
+    modes: ["live", "async"],
+    options: [
+      {
+        key: "handSize",
+        label: "Hand size",
+        kind: "choice",
+        choices: [
+          { value: 5, label: "5 cards" },
+          { value: 7, label: "7 cards" },
+        ],
+      },
+    ],
+    playable: true,
+    competitive: true,
     usesAi: false,
   },
   {
     id: "memory-match",
     name: "Memory Match",
     tagline: "Find more pairs than them",
-    howTo: "Flip two cards; keep pairs and go again.",
+    howTo:
+      "Flip two cards. A pair is yours and you go again; a miss passes the turn. Most pairs wins.",
     category: "puzzle",
     tone: "lime",
     sticker: "mood-shocked",
     minutes: 6,
     modes: GAME_MODES,
-    options: [],
-    playable: false,
+    options: [
+      {
+        key: "pairs",
+        label: "Board",
+        kind: "choice",
+        choices: [
+          { value: 6, label: "12" },
+          { value: 8, label: "16" },
+          { value: 10, label: "20" },
+          { value: 12, label: "24" },
+        ],
+      },
+      {
+        key: "set",
+        label: "Cards",
+        kind: "choice",
+        choices: [
+          { value: "duo", label: "Duo" },
+          { value: "mood", label: "Moods" },
+          { value: "faces", label: "Faces" },
+        ],
+      },
+    ],
+    hiddenInfo: false,
+    playable: true,
+    competitive: true,
     usesAi: false,
   },
   {
     id: "couple-trivia",
     name: "Couple Trivia",
     tagline: "Head-to-head quiz packs",
-    howTo: "Same questions, fastest right answer wins.",
+    howTo:
+      "Same questions for both of you. Answers reveal once you've both picked. Most right answers wins.",
     category: "couple",
     tone: "tangerine",
     sticker: "duo-cheer",
     minutes: 7,
-    modes: ["together", "live"],
-    options: [],
-    playable: false,
+    modes: GAME_MODES,
+    options: [
+      {
+        key: "pack",
+        label: "Pack",
+        kind: "choice",
+        choices: [
+          { value: "general", label: "General" },
+          { value: "food", label: "Food" },
+          { value: "movies", label: "Movies & music" },
+        ],
+      },
+      {
+        key: "count",
+        label: "Questions",
+        kind: "choice",
+        choices: [
+          { value: 5, label: "5" },
+          { value: 10, label: "10" },
+        ],
+      },
+    ],
+    playable: true,
+    competitive: true,
     usesAi: false,
   },
 ] as const satisfies readonly GameMeta[];

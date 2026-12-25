@@ -1,0 +1,92 @@
+import { Card } from "@/components/ui/card";
+import type { CodeBreakerView } from "../../code-breaker/engine";
+import type { CrazyEightsView } from "../../crazy-eights/engine";
+import type { HigherLowerView } from "../../higher-lower/engine";
+import type { KnowMeView } from "../../know-me/engine";
+import type { MemoryView } from "../../memory-match/engine";
+import type { PickDeckView } from "../../pick-deck";
+import type { WordChainView } from "../../word-chain/engine";
+import type { SessionView } from "./types";
+
+const WORD_CHAIN_END = {
+  challenged: "a challenged word",
+  passed: "a pass",
+  long: "a chain too long to beat",
+} as const;
+
+function lines(view: SessionView, names: [string, string]): string[] {
+  const { board } = view;
+  if (!board) {
+    return [];
+  }
+  switch (view.gameId) {
+    case "this-or-that": {
+      const deck = board as PickDeckView<unknown>;
+      return [`You agreed on ${deck.agreed} of ${deck.total}.`];
+    }
+    case "couple-trivia": {
+      const deck = board as PickDeckView<unknown>;
+      return [
+        `${names[0]} ${deck.scores[0]} – ${deck.scores[1]} ${names[1]} (last round)`,
+      ];
+    }
+    case "know-me": {
+      const { scores } = board as KnowMeView;
+      return scores
+        ? [`Right guesses: ${names[0]} ${scores[0]} · ${names[1]} ${scores[1]}`]
+        : [];
+    }
+    case "higher-lower": {
+      const hl = board as HigherLowerView;
+      return [
+        `Numbers: yours ${hl.mySecret ?? "?"}, theirs ${hl.opponentSecret ?? "?"}`,
+      ];
+    }
+    case "code-breaker": {
+      const cb = board as CodeBreakerView;
+      return [
+        `Codes: yours ${cb.mySecret ?? "?"}, theirs ${cb.opponentSecret ?? "?"}`,
+      ];
+    }
+    case "memory-match": {
+      const memory = board as MemoryView;
+      return [
+        `Pairs: ${names[0]} ${memory.scores[0]} · ${names[1]} ${memory.scores[1]}`,
+      ];
+    }
+    case "crazy-eights": {
+      const ce = board as CrazyEightsView;
+      return [`Cards left: you ${ce.hand.length}, them ${ce.opponentCount}`];
+    }
+    case "word-chain": {
+      const wc = board as WordChainView;
+      const reason = wc.endReason
+        ? ` Ended by ${WORD_CHAIN_END[wc.endReason]}.`
+        : "";
+      return [`Chain of ${wc.chain.length} words.${reason}`];
+    }
+    default:
+      return [];
+  }
+}
+
+/** A line or two about how the (last) round went. */
+export function RoundSummary({
+  view,
+  names,
+}: {
+  view: SessionView;
+  names: [string, string];
+}) {
+  const text = lines(view, names);
+  if (text.length === 0) {
+    return null;
+  }
+  return (
+    <Card className="p-3 text-center font-bold" shadow="sm" tone="white">
+      {text.map((line) => (
+        <p key={line}>{line}</p>
+      ))}
+    </Card>
+  );
+}

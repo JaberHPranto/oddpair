@@ -21,7 +21,8 @@ import { BEST_OF, getGame, MODE_LABELS } from "../catalog";
 import { getEngine } from "../registry";
 import { GameGlyph } from "./game-glyph";
 
-type Config = Record<string, number | boolean>;
+type OptionValue = number | boolean | string;
+type Config = Record<string, OptionValue>;
 type Opponent =
   | { kind: "invite" }
   | { kind: "duo"; userId: Id<"users">; name: string };
@@ -61,17 +62,36 @@ function ModeCard({
   );
 }
 
+function ChoiceChip({
+  value,
+  label,
+  selected,
+  onSelect,
+}: {
+  value: string | number;
+  label: string;
+  selected: boolean;
+  onSelect: (value: OptionValue) => void;
+}) {
+  const onClick = useCallback(() => onSelect(value), [onSelect, value]);
+  return (
+    <Chip onClick={onClick} selected={selected}>
+      {label}
+    </Chip>
+  );
+}
+
 function OptionRow({
   option,
   value,
   onChange,
 }: {
   option: ConfigOption;
-  value: number | boolean;
-  onChange: (key: string, value: number | boolean) => void;
+  value: OptionValue;
+  onChange: (key: string, value: OptionValue) => void;
 }) {
   const set = useCallback(
-    (next: number | boolean) => onChange(option.key, next),
+    (next: OptionValue) => onChange(option.key, next),
     [onChange, option.key]
   );
   return (
@@ -84,6 +104,19 @@ function OptionRow({
           </span>
         ) : null}
       </span>
+      {option.kind === "choice" ? (
+        <div className="flex flex-wrap justify-end gap-1.5">
+          {option.choices.map((choice) => (
+            <ChoiceChip
+              key={String(choice.value)}
+              label={choice.label}
+              onSelect={set}
+              selected={value === choice.value}
+              value={choice.value}
+            />
+          ))}
+        </div>
+      ) : null}
       {option.kind === "stepper" ? (
         <Stepper
           label={option.label}
@@ -92,13 +125,14 @@ function OptionRow({
           onChange={set}
           value={Number(value)}
         />
-      ) : (
+      ) : null}
+      {option.kind === "toggle" ? (
         <Toggle
           checked={Boolean(value)}
           label={option.label}
           onCheckedChange={set}
         />
-      )}
+      ) : null}
     </div>
   );
 }
@@ -292,7 +326,7 @@ export function GameSetup({ gameId }: { gameId: GameId }) {
   const create = useCreateSession();
 
   const setOption = useCallback(
-    (key: string, value: number | boolean) =>
+    (key: string, value: OptionValue) =>
       setConfig((current) => ({ ...current, [key]: value })),
     []
   );

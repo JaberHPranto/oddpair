@@ -148,6 +148,12 @@ export default defineSchema({
     gameIds: v.array(vGameId),
   }).index("userId", ["userId"]),
 
+  /** Extra Word Chain pairs added by the super user ("front porch"). */
+  customWords: defineTable({
+    pair: v.string(),
+    addedBy: v.id("users"),
+  }).index("pair", ["pair"]),
+
   /** Admin switches per game (M6). A missing row means enabled. */
   gameSettings: defineTable({
     gameId: vGameId,

@@ -13,6 +13,7 @@ import { useHeartbeat } from "@/features/accounts/use-heartbeat";
 import { useViewer } from "@/features/accounts/use-viewer";
 import { api } from "../../../../../convex/_generated/api";
 import type { Id } from "../../../../../convex/_generated/dataModel";
+import { getGame } from "../../catalog";
 import { BOARDS } from "../boards";
 import { HandOver } from "./hand-over";
 import { HostLobby } from "./host-lobby";
@@ -184,7 +185,9 @@ function Live({ sessionId }: { sessionId: Id<"sessions"> }) {
 
   const together = view.mode === "together";
   const due = nextSeat(view);
-  const handOver = together && view.status === "playing" && asSeat !== due;
+  const secretive = getGame(view.gameId).hiddenInfo !== false;
+  const handOver =
+    together && secretive && view.status === "playing" && asSeat !== due;
 
   return (
     <div className="flex flex-col gap-4">

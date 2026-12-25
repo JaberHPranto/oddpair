@@ -22,6 +22,7 @@ import type * as lib_viewer from "../lib/viewer.js";
 import type * as presence from "../presence.js";
 import type * as sessions from "../sessions.js";
 import type * as users from "../users.js";
+import type * as words from "../words.js";
 
   /**
    * A utility for referencing Convex functions in your app's API.
@@ -45,6 +46,7 @@ import type * as users from "../users.js";
 "presence": typeof presence,
 "sessions": typeof sessions,
 "users": typeof users,
+"words": typeof words,
   }>;
   export declare const api: FilterApi<typeof fullApi, FunctionReference<any, "public">>;
   export declare const internal: FilterApi<typeof fullApi, FunctionReference<any, "internal">>;

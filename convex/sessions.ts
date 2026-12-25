@@ -130,6 +130,22 @@ function boardFor(session: Doc<"sessions">, seat: Seat | null) {
 }
 
 /**
+ * Server-owned parts of a config. Word Chain gets the super user's custom
+ * pairs here, so clients can never inject their own.
+ */
+async function withServerConfig(
+  ctx: MutationCtx,
+  gameId: Doc<"sessions">["gameId"],
+  config: Record<string, unknown>
+) {
+  if (gameId !== "word-chain") {
+    return config;
+  }
+  const custom = await ctx.db.query("customWords").take(2000);
+  return { ...config, extraPairs: custom.map((row) => row.pair) };
+}
+
+/**
  * Starts a game. Only registered, onboarded players can host. Creates either
  * an open link/code invite or a direct challenge to a duo partner.
  */
@@ -151,10 +167,11 @@ export const create = mutation({
     if (!meta.modes.includes(args.mode)) {
       throw new ConvexError({ code: "MODE_NOT_SUPPORTED" });
     }
-    const config = engine.parseConfig(args.config);
-    if (!config) {
+    const parsed = engine.parseConfig(args.config);
+    if (!parsed) {
       throw new ConvexError({ code: "INVALID_CONFIG" });
     }
+    const config = await withServerConfig(ctx, args.gameId, parsed);
     if (args.challengeUserId) {
       if (args.mode === "together" || args.challengeUserId === host._id) {
         throw new ConvexError({ code: "INVALID_CHALLENGE" });

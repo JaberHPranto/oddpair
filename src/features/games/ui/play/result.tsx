@@ -14,6 +14,7 @@ import { UpgradeButton } from "@/features/accounts/upgrade-button";
 import { playSound } from "@/lib/feedback/sound";
 import { api } from "../../../../../convex/_generated/api";
 import type { Id } from "../../../../../convex/_generated/dataModel";
+import { RoundSummary } from "./round-summary";
 import type { SessionView } from "./types";
 
 function headline(view: SessionView, names: [string, string]) {
@@ -162,6 +163,8 @@ export function Result({
           />
         ) : null}
       </Card>
+
+      <RoundSummary names={names} view={view} />
 
       {view.rounds.length > 1 ? (
         <section aria-label="Rounds" className="flex flex-col gap-2">
