@@ -110,6 +110,16 @@ npx convex env set SUPER_USER_EMAIL "you@gmail.com"
 
 Secrets live **only** in Convex. Nothing secret goes in a `NEXT_PUBLIC_` variable.
 
+## 5b. Push notifications (VAPID keys)
+
+```bash
+npx web-push generate-vapid-keys
+npx convex env set VAPID_PUBLIC_KEY "<public key>"
+npx convex env set VAPID_PRIVATE_KEY "<private key>"
+```
+
+Put the public key in `.env.local` (and later Vercel) as `NEXT_PUBLIC_VAPID_PUBLIC_KEY`. Use the same pair for dev and prod, or a separate pair per deployment.
+
 ## 6. AI (Story Spark)
 
 1. Create a key at [openrouter.ai/keys](https://openrouter.ai/keys) and give it a **credit limit** of about $5/month. That's the outside hard stop; the app has its own $5 budget too.
@@ -125,7 +135,7 @@ Sign in with the Google account whose email matches `SUPER_USER_EMAIL`. The role
 
 ## 7. Deploy to Vercel
 
-1. In the Convex dashboard, switch to the **prod** deployment and repeat steps 4–5 for it (separate redirect URI, `SITE_URL=https://oddpair.vercel.app`).
+1. In the Convex dashboard, switch to the **prod** deployment and repeat steps 4–6 for it: separate redirect URI, `npx @convex-dev/auth --prod` (set `SITE_URL=https://oddpair.vercel.app`), and every `npx convex env set … --prod`.
 2. Convex dashboard (prod) → **Settings → URL & Deploy Key → Generate a production deploy key**.
 3. Vercel → **Add New → Project** → import `JaberHPranto/oddpair`.
 4. **Build command** (deploys Convex functions, then builds Next.js):
@@ -136,6 +146,7 @@ Sign in with the Google account whose email matches `SUPER_USER_EMAIL`. The role
 5. **Environment variables** (Production):
    - `CONVEX_DEPLOY_KEY` = the prod deploy key
    - `NEXT_PUBLIC_SITE_URL` = `https://oddpair.vercel.app`
+   - `NEXT_PUBLIC_VAPID_PUBLIC_KEY` = the VAPID public key (same as Convex's `VAPID_PUBLIC_KEY`)
 
    `npx convex deploy` sets `NEXT_PUBLIC_CONVEX_URL` for the build itself.
 6. Deploy. For preview deployments, add a **preview** deploy key under the Preview environment if you want each PR to get its own backend.

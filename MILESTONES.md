@@ -19,7 +19,7 @@ These need your accounts, so they can't be done from the repo:
 - [ ] Listen to `public/sounds` and say if any sound should change
 - [ ] OpenRouter: create a key with a $5 monthly credit limit, set `OPENROUTER_API_KEY` in Convex, try Story Spark with both default models and pick one (see docs/SETUP.md §6)
 - [ ] Paste an invite link and a shared result into WhatsApp, Messenger, Instagram DMs and X; check the previews
-- [ ] Web Push: `npx web-push generate-vapid-keys`, set the keys (docs/SETUP.md §5)
+- [ ] Web Push: `npx web-push generate-vapid-keys`, set the keys (docs/SETUP.md §5b)
 - [ ] Security owner tasks in [docs/SECURITY.md](docs/SECURITY.md): 2-step verification on every account, separate dev/prod Convex deployments, header and SSL checks after deploy
 - [ ] Run the backend e2e flows once (docs/TESTING.md, "Running the backend flow specs") and check a live move feels under 300 ms
 - [ ] Production deploy 🎉 (the last M8 item)
