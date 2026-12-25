@@ -9,7 +9,9 @@
    */
   
   import type { ApiFromModules, FilterApi, FunctionReference } from "convex/server";
-  import type * as auth from "../auth.js";
+  import type * as ai from "../ai.js";
+import type * as auth from "../auth.js";
+import type * as credits from "../credits.js";
 import type * as crons from "../crons.js";
 import type * as daily from "../daily.js";
 import type * as duos from "../duos.js";
@@ -18,6 +20,11 @@ import type * as guests from "../guests.js";
 import type * as highlights from "../highlights.js";
 import type * as http from "../http.js";
 import type * as invites from "../invites.js";
+import type * as lib_ai_flow from "../lib/ai-flow.js";
+import type * as lib_budget from "../lib/budget.js";
+import type * as lib_commit from "../lib/commit.js";
+import type * as lib_config from "../lib/config.js";
+import type * as lib_credits from "../lib/credits.js";
 import type * as lib_notify from "../lib/notify.js";
 import type * as lib_play from "../lib/play.js";
 import type * as lib_results from "../lib/results.js";
@@ -42,7 +49,9 @@ import type * as words from "../words.js";
    * ```
    */
   declare const fullApi: ApiFromModules<{
-    "auth": typeof auth,
+    "ai": typeof ai,
+"auth": typeof auth,
+"credits": typeof credits,
 "crons": typeof crons,
 "daily": typeof daily,
 "duos": typeof duos,
@@ -51,6 +60,11 @@ import type * as words from "../words.js";
 "highlights": typeof highlights,
 "http": typeof http,
 "invites": typeof invites,
+"lib/ai-flow": typeof lib_ai_flow,
+"lib/budget": typeof lib_budget,
+"lib/commit": typeof lib_commit,
+"lib/config": typeof lib_config,
+"lib/credits": typeof lib_credits,
 "lib/notify": typeof lib_notify,
 "lib/play": typeof lib_play,
 "lib/results": typeof lib_results,

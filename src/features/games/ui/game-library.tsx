@@ -4,6 +4,7 @@ import type { Route } from "next";
 import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
 import { Chip, Pill } from "@/components/ui/chip";
+import { AiBadge } from "@/features/credits/ai-badges";
 import { cn } from "@/lib/cn";
 import type { GameCategory, GameId, GameMeta } from "../catalog";
 import { GAMES } from "../catalog";
@@ -79,6 +80,7 @@ function GameRow({
           {game.tagline}
         </span>
       </span>
+      {game.usesAi ? <AiBadge /> : null}
     </>
   );
   return (

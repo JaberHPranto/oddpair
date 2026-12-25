@@ -297,6 +297,45 @@ export const GAMES = [
     competitive: true,
     usesAi: false,
   },
+  {
+    id: "story-spark",
+    name: "Story Spark",
+    tagline: "Write a story together with an AI storyteller",
+    howTo:
+      "An AI storyteller writes a scene starring your fox and rabbit. Take turns picking what happens next, or write your own twist. After the last pick, it writes the ending.",
+    category: "couple",
+    tone: "grape",
+    sticker: "duo-cozy",
+    minutes: 8,
+    modes: GAME_MODES,
+    options: [
+      {
+        key: "genre",
+        label: "Story",
+        kind: "choice",
+        choices: [
+          { value: "cozy", label: "Cozy" },
+          { value: "adventure", label: "Adventure" },
+          { value: "mystery", label: "Mystery" },
+          { value: "silly", label: "Silly" },
+        ],
+      },
+      {
+        key: "turns",
+        label: "Length",
+        kind: "choice",
+        choices: [
+          { value: 3, label: "Short" },
+          { value: 5, label: "Medium" },
+          { value: 7, label: "Long" },
+        ],
+      },
+    ],
+    hiddenInfo: false,
+    playable: true,
+    competitive: false,
+    usesAi: true,
+  },
 ] as const satisfies readonly GameMeta[];
 
 export type GameId = (typeof GAMES)[number]["id"];

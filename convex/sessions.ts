@@ -1,16 +1,18 @@
 import { ConvexError, v } from "convex/values";
 import { getGame } from "../src/features/games/catalog";
 import type { Seat } from "../src/features/games/engine";
-import { otherSeat } from "../src/features/games/engine";
+import { otherSeat, SERVER_MOVE_TYPES } from "../src/features/games/engine";
 import { stepRng } from "../src/features/games/rng";
 import { generateInviteCode } from "../src/features/invites/code";
+import type { AiGameId } from "../src/lib/ai/config";
 import { internal } from "./_generated/api";
 import type { Doc } from "./_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
 import { internalMutation, mutation, query } from "./_generated/server";
-import { nameOf, notifyTurn, notifyUser } from "./lib/notify";
+import { assertCanStartAi, maybeRequestAi } from "./lib/ai-flow";
+import { commitMove, scheduleTurnTimeout } from "./lib/commit";
+import { nameOf, notifyUser } from "./lib/notify";
 import {
-  ASYNC_TURN_TTL,
   CHALLENGE_TTL,
   closeInvites,
   engineFor,
@@ -20,7 +22,6 @@ import {
   isTogether,
   LINK_INVITE_TTL,
   LIVE_CHALLENGE_TTL,
-  matchResult,
   requireSessionPlayer,
   roundWins,
 } from "./lib/play";
@@ -56,25 +57,6 @@ async function isGameEnabled(
     .withIndex("gameId", (q) => q.eq("gameId", gameId))
     .unique();
   return setting?.enabled ?? true;
-}
-
-/** Schedules the async-mode timeout for the move that is now due. */
-async function scheduleTurnTimeout(
-  ctx: MutationCtx,
-  session: Doc<"sessions">,
-  step: number
-) {
-  if (session.mode === "async") {
-    await ctx.scheduler.runAfter(
-      ASYNC_TURN_TTL,
-      internal.sessions.timeoutTurn,
-      {
-        sessionId: session._id,
-        round: session.round,
-        step,
-      }
-    );
-  }
 }
 
 /** Matches won by each seat across a rematch chain ("Pranto 3 – 2 Rizu"). */
@@ -165,6 +147,9 @@ export const create = mutation({
     if (!(meta.playable && (await isGameEnabled(ctx, args.gameId)))) {
       throw new ConvexError({ code: "GAME_DISABLED" });
     }
+    if (meta.usesAi) {
+      await assertCanStartAi(ctx, host, args.gameId as AiGameId);
+    }
     if (!meta.modes.includes(args.mode)) {
       throw new ConvexError({ code: "MODE_NOT_SUPPORTED" });
     }
@@ -203,6 +188,7 @@ export const create = mutation({
       roundState: together ? initRound(base) : undefined,
     });
     if (together) {
+      await maybeRequestAi(ctx, sessionId);
       return { sessionId, code: null };
     }
 
@@ -377,7 +363,8 @@ export const move = mutation({
     }
     const engine = engineFor(session.gameId);
     const parsed = engine.parseMove(args.payload);
-    if (!parsed) {
+    const type = (args.payload as { type?: unknown } | null)?.type;
+    if (!parsed || (typeof type === "string" && SERVER_MOVE_TYPES.has(type))) {
       throw new ConvexError({
         code: "INVALID_MOVE",
         message: "That move isn't valid",
@@ -394,46 +381,14 @@ export const move = mutation({
       throw new ConvexError({ code: "INVALID_MOVE", message: result.error });
     }
 
-    await ctx.db.insert("moves", {
-      sessionId: session._id,
-      round: session.round,
-      step,
+    const committed = await commitMove(ctx, session, {
       seat,
       userId: user._id,
       payload: args.payload,
+      state: result.state,
     });
-
-    const outcome = engine.outcome(result.state);
-    const now = Date.now();
-    if (!outcome) {
-      await ctx.db.patch(session._id, {
-        roundState: result.state,
-        step,
-        lastMoveAt: now,
-      });
-      await scheduleTurnTimeout(ctx, session, step);
-      await notifyTurn(ctx, session, user._id, engine.turn(result.state));
-      return { roundOver: false, matchOver: false };
-    }
-
-    const rounds = [...session.rounds, { winner: outcome.winner }];
-    const decided = matchResult(session.bestOf, rounds);
-    if (decided !== undefined) {
-      await ctx.db.patch(session._id, { roundState: result.state, step });
-      await finishSession(ctx, session, decided, "played", rounds);
-      return { roundOver: true, matchOver: true };
-    }
-
-    const next = { ...session, round: session.round + 1 };
-    await ctx.db.patch(session._id, {
-      rounds,
-      round: next.round,
-      step: 0,
-      roundState: initRound(next),
-      lastMoveAt: now,
-    });
-    await scheduleTurnTimeout(ctx, next, 0);
-    return { roundOver: true, matchOver: false };
+    await maybeRequestAi(ctx, session._id);
+    return committed;
   },
 });
 
@@ -534,6 +489,9 @@ export const rematch = mutation({
         }
       );
     }
+    if (together) {
+      await maybeRequestAi(ctx, rematchId);
+    }
     return { sessionId: rematchId };
   },
 });
@@ -564,6 +522,7 @@ export const respondToRematch = mutation({
       lastMoveAt: Date.now(),
     });
     await scheduleTurnTimeout(ctx, session, 0);
+    await maybeRequestAi(ctx, session._id);
   },
 });
 

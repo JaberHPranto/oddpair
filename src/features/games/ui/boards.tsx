@@ -5,6 +5,7 @@ import { CrazyEightsBoard } from "../crazy-eights/board";
 import { HigherLowerBoard } from "../higher-lower/board";
 import { KnowMeBoard } from "../know-me/board";
 import { MemoryMatchBoard } from "../memory-match/board";
+import { StorySparkBoard } from "../story-spark/board";
 import { WordChainBoard } from "../word-chain/board";
 import { PickDeckBoard } from "./pick-deck-board";
 import type { BoardProps } from "./play/types";
@@ -19,4 +20,5 @@ export const BOARDS: Partial<Record<GameId, ComponentType<BoardProps>>> = {
   "crazy-eights": CrazyEightsBoard,
   "memory-match": MemoryMatchBoard,
   "couple-trivia": PickDeckBoard,
+  "story-spark": StorySparkBoard,
 };

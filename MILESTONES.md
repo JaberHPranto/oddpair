@@ -17,6 +17,8 @@ These need your accounts, so they can't be done from the repo:
 - [ ] Convex env vars: `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`, `SUPER_USER_EMAIL`, later `OPENROUTER_API_KEY`, VAPID keys
 - [ ] Import the repo into Vercel; set `NEXT_PUBLIC_SITE_URL=https://oddpair.vercel.app` and `NEXT_PUBLIC_CONVEX_URL`
 - [ ] Listen to `public/sounds` and say if any sound should change
+- [ ] OpenRouter: create a key with a $5 monthly credit limit, set `OPENROUTER_API_KEY` in Convex, try Story Spark with both default models and pick one (see docs/SETUP.md §6)
+- [ ] Web Push: `npx web-push generate-vapid-keys`, set the keys (docs/SETUP.md §5)
 
 ## M0 · Foundations
 
@@ -118,28 +120,28 @@ Goal: the parts that make each duo feel like theirs.
 - [x] Quiet hours per user
 - [x] Profile & settings: avatar, your duos, stats, sound/haptics/music toggles, leaderboard visibility, export data, delete account, sign out
 
-## M5 · Credits & AI
+## M5 · Credits & AI ✅
 
 Goal: AI games on a monthly credit allowance that can't run up the bill.
 
-- [ ] Tables: `creditBalances`, `creditLedger` (append-only), `aiCalls`
-- [ ] Monthly allowance: 20 credits per user, reset on the 1st at 00:00 Asia/Dhaka, no rollover (scheduled job) 🧪
-- [ ] Bonus credits: never expire, spent after monthly; granted by super user (console + DB script) 🔒 🧪
-- [ ] Per-game credit costs in config (Story Spark start 2, turn 1; others per spec)
-- [ ] `src/lib/ai/`: framework-agnostic OpenRouter client, prompts, cost maths, output checks 🧪
-- [ ] Test DeepSeek and GLM on Story Spark prompts (quality, speed, cost per turn); pick the default model
-- [ ] `ai.request` mutation: logged-in host only (no guests), not suspended, game AI on, kill switch, rate limit, global backstop, enough credits → deduct + schedule 🔒 🧪
-- [ ] Host pays; the other player (user or guest) is never charged 🔒 🧪
-- [ ] `ai.run` internal action calls OpenRouter (key in Convex env only; clients can't call it) 🔒
-- [ ] `ai.settle` internal mutation: record tokens + USD cost; refund credits on failure or moderation block 🧪
-- [ ] Global AI budget ($5/month): track total USD spend per month from `aiCalls` 🔒 🧪
-- [ ] Budget used up → AI games disabled app-wide until the 1st (00:00 Asia/Dhaka): `ai.request` refuses without charging, AI game cards show "resting until <date>", in-progress AI sessions end with a friendly message 🔒 🧪
-- [ ] Monthly job re-enables AI games on reset; alerts to super user at 50/80/100%
-- [ ] Credit limit set on the OpenRouter key itself as an outside hard stop
-- [ ] Input limits, output moderation, schema validation; flagged output → review queue
-- [ ] Credit balance in the UI; "not enough credits" and "log in to play AI games" states
-- [ ] Response cache (game + prompt hash) where safe
-- [ ] Story Spark: chunked text to Convex so both phones see it live; character-led choices; save as highlight 📱
+- [x] Tables: `creditBalances`, `creditLedger` (append-only), `aiCalls`
+- [x] Monthly allowance: 20 credits per user, reset on the 1st at 00:00 Asia/Dhaka, no rollover (scheduled job) 🧪
+- [x] Bonus credits: never expire, spent after monthly; granted by super user (console + DB script) 🔒 🧪
+- [x] Per-game credit costs in config (Story Spark start 2, turn 1; others per spec)
+- [x] `src/lib/ai/`: framework-agnostic OpenRouter client, prompts, cost maths, output checks 🧪
+- [ ] Test DeepSeek and GLM on Story Spark prompts (quality, speed, cost per turn); pick the default model (owner task: needs the OpenRouter key; default is `deepseek/deepseek-v4-flash`, then `z-ai/glm-5.3-flash`)
+- [x] `ai.request` mutation: logged-in host only (no guests), not suspended, game AI on, kill switch, rate limit, global backstop, enough credits → deduct + schedule 🔒 🧪
+- [x] Host pays; the other player (user or guest) is never charged 🔒 🧪
+- [x] `ai.run` internal action calls OpenRouter (key in Convex env only; clients can't call it) 🔒
+- [x] `ai.settle` internal mutation: record tokens + USD cost; refund credits on failure or moderation block 🧪
+- [x] Global AI budget ($5/month): track total USD spend per month from `aiCalls` 🔒 🧪
+- [x] Budget used up → AI games disabled app-wide until the 1st (00:00 Asia/Dhaka): `ai.request` refuses without charging, AI game cards show "resting until <date>", in-progress AI sessions end with a friendly message 🔒 🧪
+- [x] Monthly job re-enables AI games on reset; alerts to super user at 50/80/100%
+- [ ] Credit limit set on the OpenRouter key itself as an outside hard stop (owner task, OpenRouter dashboard)
+- [x] Input limits, output moderation, schema validation; flagged output → review queue
+- [x] Credit balance in the UI; "not enough credits" and "log in to play AI games" states
+- [x] Response cache (game + prompt hash) where safe
+- [x] Story Spark: chunked text to Convex so both phones see it live; character-led choices; save as highlight 📱
 
 ## M6 · Admin console (desktop-first)
 

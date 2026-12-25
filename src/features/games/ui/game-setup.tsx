@@ -13,6 +13,7 @@ import { Chip } from "@/components/ui/chip";
 import { Stepper } from "@/components/ui/stepper";
 import { Toggle } from "@/components/ui/toggle";
 import { CharacterAvatar } from "@/features/accounts/character-avatar";
+import { AiCostNote, useAiStart } from "@/features/credits/ai-badges";
 import { cn } from "@/lib/cn";
 import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
@@ -288,6 +289,10 @@ function errorText(error: unknown) {
     if (code === "GAME_DISABLED") {
       return "This game is resting for now.";
     }
+    const { message } = error.data as { message?: string };
+    if (message) {
+      return message;
+    }
   }
   return "Couldn't start the game. Try again.";
 }
@@ -300,6 +305,18 @@ function ctaLabel(mode: GameMode, opponent: Opponent) {
     ? `Challenge @${opponent.name}`
     : "Create invite";
 }
+
+const READY = { ready: true, note: null };
+function useLiveAiGate(usesAi: boolean) {
+  const start = useAiStart("story-spark");
+  return usesAi ? start : READY;
+}
+function usePreviewAiGate() {
+  return READY;
+}
+/** AI games need credits and AI switched on before the start button works. */
+const useAiGate: (usesAi: boolean) => { ready: boolean; note: string | null } =
+  hasBackend ? useLiveAiGate : usePreviewAiGate;
 
 function useLiveCreate() {
   return useMutation(api.sessions.create);
@@ -324,6 +341,7 @@ export function GameSetup({ gameId }: { gameId: GameId }) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const create = useCreateSession();
+  const aiStart = useAiGate(game.usesAi);
 
   const setOption = useCallback(
     (key: string, value: OptionValue) =>
@@ -436,6 +454,8 @@ export function GameSetup({ gameId }: { gameId: GameId }) {
         </section>
       )}
 
+      {game.usesAi ? <AiCostNote note={aiStart.note} /> : null}
+
       {error ? (
         <p className="text-coral font-extrabold" role="alert">
           {error}
@@ -444,7 +464,7 @@ export function GameSetup({ gameId }: { gameId: GameId }) {
 
       <Button
         block
-        disabled={pending || !hasBackend}
+        disabled={pending || !hasBackend || !aiStart.ready}
         onClick={start}
         raised
         size="lg"

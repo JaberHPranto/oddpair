@@ -5,6 +5,7 @@ import type { HigherLowerView } from "../../higher-lower/engine";
 import type { KnowMeView } from "../../know-me/engine";
 import type { MemoryView } from "../../memory-match/engine";
 import type { PickDeckView } from "../../pick-deck";
+import type { StorySparkView } from "../../story-spark/engine";
 import type { WordChainView } from "../../word-chain/engine";
 import type { SessionView } from "./types";
 
@@ -67,6 +68,14 @@ export function summaryLines(
         ? ` Ended by ${WORD_CHAIN_END[wc.endReason]}.`
         : "";
       return [`Chain of ${wc.chain.length} words.${reason}`];
+    }
+    case "story-spark": {
+      const story = board as StorySparkView;
+      const scenes = story.parts.filter((part) => part.kind === "story");
+      return [
+        scenes.at(-1)?.text.slice(0, 140) ?? "The story ended early.",
+        ...(story.endNote ? [story.endNote] : []),
+      ];
     }
     default:
       return [];

@@ -123,9 +123,9 @@ For **each** game: play once in every supported mode (Together / Duo live / Duo 
 | 4.10 | Set quiet hours                                          | No pushes inside the window                                          |
 | 4.11 | Export data / delete account                             | Export downloads your data; delete removes it and signs you out      |
 
-## M5 · Credits & AI ⏳
+## M5 · Credits & AI ✅
 
-**Automated:** credit maths, reset at 00:00 Asia/Dhaka, ledger is append-only, refund on failure, budget cutoff, host-pays rule.
+**Automated:** `convex/ai.test.ts` (20 a month, monthly-then-bonus spending, refunds to the same buckets, new-month reset without rollover, super-user grants, guests can't host, host pays and the other player never does, AI moves can't be faked, flagged output refunded and queued, budget cutoff, kill switch), `src/lib/ai/ai.test.ts` (stream parsing, usage/cost, story format, moderation), `src/features/games/story-spark/engine.test.ts`.
 
 | #    | Flow                                                      | Expected                                                                              |
 | ---- | --------------------------------------------------------- | ------------------------------------------------------------------------------------- |

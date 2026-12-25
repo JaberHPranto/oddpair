@@ -7,7 +7,8 @@ How to get OddPair running on your machine, connect the backend, and deploy it.
 - [3. Connect Convex](#3-connect-convex)
 - [4. Google sign-in](#4-google-sign-in)
 - [5. Convex Auth keys and env vars](#5-convex-auth-keys-and-env-vars)
-- [6. Become the super user](#6-become-the-super-user)
+- [6. AI (Story Spark)](#6-ai-story-spark)
+- [6b. Become the super user](#6b-become-the-super-user)
 - [7. Deploy to Vercel](#7-deploy-to-vercel)
 - [8. Day-to-day commands](#8-day-to-day-commands)
 - [9. Project layout](#9-project-layout)
@@ -109,7 +110,16 @@ npx convex env set SUPER_USER_EMAIL "you@gmail.com"
 
 Secrets live **only** in Convex. Nothing secret goes in a `NEXT_PUBLIC_` variable.
 
-## 6. Become the super user
+## 6. AI (Story Spark)
+
+1. Create a key at [openrouter.ai/keys](https://openrouter.ai/keys) and give it a **credit limit** of about $5/month. That's the outside hard stop; the app has its own $5 budget too.
+2. `npx convex env set OPENROUTER_API_KEY "<key>"`
+3. Play Story Spark a few times. The default models are `deepseek/deepseek-v4-flash`, then `z-ai/glm-5.3-flash` as a fallback. To try another, add a row in the Convex dashboard → **Data → appConfig**: `{ key: "models", value: ["z-ai/glm-5.3-flash"], updatedAt: 0 }` (the admin console edits this too).
+4. Watch cost per turn in **Data → aiCalls** (`costUsd`).
+
+Other knobs in `appConfig` (all optional): `monthlyAllowance` (20), `monthlyBudgetUsd` (5), `requestsPerHour` (40), `killSwitch` (false), `creditCosts` (`{ "story-spark": { start: 2, turn: 1 } }`), `maxOutputTokens` (400).
+
+## 6b. Become the super user
 
 Sign in with the Google account whose email matches `SUPER_USER_EMAIL`. The role is set on every sign-in, so if you add the variable later just sign out and back in. Check it in the Convex dashboard → **Data → users**: your row has `role: "superuser"`.
 

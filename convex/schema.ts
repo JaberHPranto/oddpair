@@ -99,6 +99,8 @@ export default defineSchema({
     rematchId: v.optional(v.id("sessions")),
     /** For a rematch waiting on the other player to accept. */
     awaitingSeat: v.optional(vSeat),
+    /** AI games: the generation currently running for this session. */
+    aiCallId: v.optional(v.id("aiCalls")),
     lastMoveAt: v.number(),
     finishedAt: v.optional(v.number()),
   })
@@ -251,6 +253,114 @@ export default defineSchema({
   })
     .index("user", ["userId"])
     .index("endpoint", ["endpoint"]),
+
+  /**
+   * Credits per player. `monthlyLeft` resets to the allowance on the 1st
+   * (Dhaka); `bonus` never expires and is spent after the monthly credits.
+   */
+  creditBalances: defineTable({
+    userId: v.id("users"),
+    month: v.string(),
+    monthlyLeft: v.number(),
+    bonus: v.number(),
+  }).index("user", ["userId"]),
+
+  /** Append-only record of every credit change. */
+  creditLedger: defineTable({
+    userId: v.id("users"),
+    kind: v.union(
+      v.literal("monthly"),
+      v.literal("spend"),
+      v.literal("refund"),
+      v.literal("grant"),
+      v.literal("remove")
+    ),
+    fromMonthly: v.number(),
+    fromBonus: v.number(),
+    aiCallId: v.optional(v.id("aiCalls")),
+    by: v.optional(v.id("users")),
+    note: v.optional(v.string()),
+    at: v.number(),
+  })
+    .index("user", ["userId", "at"])
+    .index("aiCall", ["aiCallId"]),
+
+  /** One row per AI generation: who paid, what it cost, what happened. */
+  aiCalls: defineTable({
+    sessionId: v.id("sessions"),
+    gameId: vGameId,
+    payerId: v.id("users"),
+    purpose: v.string(),
+    credits: v.number(),
+    model: v.optional(v.string()),
+    status: v.union(
+      v.literal("pending"),
+      v.literal("done"),
+      v.literal("failed"),
+      v.literal("flagged"),
+      v.literal("cached")
+    ),
+    promptTokens: v.optional(v.number()),
+    completionTokens: v.optional(v.number()),
+    costUsd: v.optional(v.number()),
+    error: v.optional(v.string()),
+    month: v.string(),
+    at: v.number(),
+  })
+    .index("month", ["month", "at"])
+    .index("payer", ["payerId", "at"])
+    .index("session", ["sessionId"]),
+
+  /** Running AI spend per Dhaka month, and which budget alerts went out. */
+  aiBudget: defineTable({
+    month: v.string(),
+    spentUsd: v.number(),
+    alertsSent: v.array(v.number()),
+  }).index("month", ["month"]),
+
+  /** Streamed AI text, so both phones watch it appear. */
+  aiStreams: defineTable({
+    aiCallId: v.id("aiCalls"),
+    sessionId: v.id("sessions"),
+    text: v.string(),
+    done: v.boolean(),
+  })
+    .index("session", ["sessionId"])
+    .index("aiCall", ["aiCallId"]),
+
+  /** Openings reused for identical prompts (only where nothing personal is sent). */
+  aiCache: defineTable({
+    key: v.string(),
+    output: v.string(),
+    at: v.number(),
+  }).index("key", ["key"]),
+
+  /** AI output or player text held back by moderation, for the super user. */
+  moderationQueue: defineTable({
+    aiCallId: v.optional(v.id("aiCalls")),
+    sessionId: v.optional(v.id("sessions")),
+    text: v.string(),
+    reason: v.string(),
+    status: v.union(v.literal("open"), v.literal("ok"), v.literal("removed")),
+    at: v.number(),
+  }).index("status", ["status", "at"]),
+
+  /** Every super-user change, for accountability. */
+  auditLog: defineTable({
+    actorId: v.id("users"),
+    action: v.string(),
+    target: v.optional(v.string()),
+    detail: v.optional(v.any()),
+    at: v.number(),
+  }).index("at", ["at"]),
+
+  /** App-wide settings edited from the admin console (kill switch, limits…). */
+  appConfig: defineTable({
+    key: v.string(),
+    value: v.any(),
+    updatedBy: v.optional(v.id("users")),
+    updatedAt: v.number(),
+  }).index("key", ["key"]),
 
   /** Extra Word Chain pairs added by the super user ("front porch"). */
   customWords: defineTable({

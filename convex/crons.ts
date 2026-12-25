@@ -10,4 +10,11 @@ crons.daily(
   {}
 );
 
+crons.daily(
+  "open the new month for credits and the AI budget",
+  { hourUTC: 18, minuteUTC: 0 }, // 00:00 Asia/Dhaka
+  internal.credits.monthlyTick,
+  {}
+);
+
 export default crons;

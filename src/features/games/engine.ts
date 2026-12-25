@@ -53,6 +53,12 @@ export interface GameEngine<Config, State, Move, View> {
   waitingOn: (state: State) => Seat[];
 }
 
+/**
+ * Move types only the server may send (AI results). `sessions.move` rejects
+ * them from players; engines still accept them so replays work.
+ */
+export const SERVER_MOVE_TYPES = new Set(["ai", "ai-error", "ai-unavailable"]);
+
 /** An engine with its types erased, for the registry and the server. */
 // biome-ignore lint/suspicious/noExplicitAny: type erasure point for the registry
 export type AnyGameEngine = GameEngine<any, any, any, any>;
