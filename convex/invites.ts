@@ -4,6 +4,7 @@ import { normaliseInviteCode } from "../src/features/invites/code";
 import type { Doc } from "./_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
 import { internalMutation, mutation, query } from "./_generated/server";
+import { nameOf, notifyUser } from "./lib/notify";
 import { closeInvites, initRound } from "./lib/play";
 import { getViewer, requireUser, toPublicProfile } from "./lib/viewer";
 
@@ -145,6 +146,12 @@ export const join = mutation({
       lastMoveAt: now,
     });
     await closeInvites(ctx, session._id, "used");
+    await notifyUser(ctx, {
+      userId: session.seat0,
+      kind: "joined",
+      sessionId: session._id,
+      body: `${nameOf(user)} joined your ${getGame(session.gameId).name} game`,
+    });
     return { sessionId: session._id };
   },
 });

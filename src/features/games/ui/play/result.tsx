@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation } from "convex/react";
+import { useMutation, useQuery } from "convex/react";
 import type { Route } from "next";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -14,7 +14,7 @@ import { UpgradeButton } from "@/features/accounts/upgrade-button";
 import { playSound } from "@/lib/feedback/sound";
 import { api } from "../../../../../convex/_generated/api";
 import type { Id } from "../../../../../convex/_generated/dataModel";
-import { RoundSummary } from "./round-summary";
+import { RoundSummary, summaryLines } from "./round-summary";
 import type { SessionView } from "./types";
 
 function headline(view: SessionView, names: [string, string]) {
@@ -119,6 +119,45 @@ function RematchArea({ view }: { view: SessionView }) {
   );
 }
 
+function SaveMoment({
+  view,
+  names,
+}: {
+  view: SessionView;
+  names: [string, string];
+}) {
+  const saved = useQuery(api.highlights.forSession, {
+    sessionId: view.id as Id<"sessions">,
+  });
+  const save = useMutation(api.highlights.save);
+  const [pending, setPending] = useState(false);
+  const onClick = useCallback(async () => {
+    setPending(true);
+    try {
+      await save({
+        sessionId: view.id as Id<"sessions">,
+        lines: summaryLines(view, names),
+      });
+      playSound("correct");
+    } finally {
+      setPending(false);
+    }
+  }, [names, save, view]);
+  if (saved) {
+    return <p className="text-center font-bold">⭐ Saved to highlights</p>;
+  }
+  return (
+    <Button
+      block
+      disabled={pending || saved === undefined}
+      onClick={onClick}
+      tone="paper"
+    >
+      ⭐ Save this moment
+    </Button>
+  );
+}
+
 /** Sessions whose result sound already played (survives re-renders). */
 const cheered = new Set<string>();
 
@@ -187,6 +226,7 @@ export function Result({
         </p>
       ) : null}
 
+      {isGuest ? null : <SaveMoment names={names} view={view} />}
       <RematchArea view={view} />
       {isGuest ? <UpgradeButton /> : null}
       <Link

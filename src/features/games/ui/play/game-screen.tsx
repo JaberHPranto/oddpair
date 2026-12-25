@@ -11,6 +11,7 @@ import { Card } from "@/components/ui/card";
 import { Sticker } from "@/components/ui/sticker";
 import { useHeartbeat } from "@/features/accounts/use-heartbeat";
 import { useViewer } from "@/features/accounts/use-viewer";
+import { ReactionPopper, ReactionTray } from "@/features/reactions/reactions";
 import { api } from "../../../../../convex/_generated/api";
 import type { Id } from "../../../../../convex/_generated/dataModel";
 import { getGame } from "../../catalog";
@@ -189,8 +190,14 @@ function Live({ sessionId }: { sessionId: Id<"sessions"> }) {
   const handOver =
     together && secretive && view.status === "playing" && asSeat !== due;
 
+  const social = !together && view.players[1] !== null;
+
   return (
     <div className="flex flex-col gap-4">
+      {social ? (
+        <ReactionPopper mySeat={view.mySeat} sessionId={sessionId} />
+      ) : null}
+      {social ? <ReactionTray sessionId={sessionId} /> : null}
       <ScoreHeader names={names} view={view} />
       {view.status === "finished" ? (
         <Result isGuest={isGuest} names={names} view={view} />

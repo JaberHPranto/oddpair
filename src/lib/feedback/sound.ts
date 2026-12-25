@@ -7,6 +7,8 @@
  * the first play. Every call is a no-op when disabled or unsupported.
  */
 
+import { feedbackPrefs } from "./prefs";
+
 export const SOUND_FILES = {
   tap: "/sounds/tap.mp3",
   flip: "/sounds/flip.mp3",
@@ -49,7 +51,7 @@ export async function playSound(
   kind: SoundKind,
   options: { enabled?: boolean; volume?: number } = {}
 ): Promise<void> {
-  const { enabled = true, volume = 0.8 } = options;
+  const { enabled = feedbackPrefs().sounds, volume = 0.8 } = options;
   if (!enabled) {
     return;
   }

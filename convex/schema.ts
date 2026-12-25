@@ -14,6 +14,20 @@ export const vRole = v.union(
   v.literal("suspended")
 );
 
+export const vSettings = v.object({
+  sounds: v.boolean(),
+  music: v.boolean(),
+  haptics: v.boolean(),
+  showOnLeaderboard: v.boolean(),
+  notifications: v.boolean(),
+  /** Quiet hours in the player's own time zone, as hours 0–23. */
+  quietStart: v.optional(v.number()),
+  quietEnd: v.optional(v.number()),
+  timeZone: v.optional(v.string()),
+});
+
+export const vReactionSticker = v.string();
+
 export const vGameId = v.union(...GAME_IDS.map((id) => v.literal(id)));
 export const vGameMode = v.union(...GAME_MODES.map((mode) => v.literal(mode)));
 export const vBestOf = v.union(v.literal(1), v.literal(3), v.literal(5));
@@ -46,6 +60,7 @@ export default defineSchema({
     ageConfirmedAt: v.optional(v.number()),
     termsAcceptedAt: v.optional(v.number()),
     onboardedAt: v.optional(v.number()),
+    settings: v.optional(vSettings),
   })
     .index("email", ["email"])
     .index("usernameLower", ["usernameLower"])
@@ -156,7 +171,86 @@ export default defineSchema({
     text: v.string(),
   })
     .index("duo_day", ["duoId", "day"])
-    .index("duo_user_day", ["duoId", "userId", "day"]),
+    .index("duo_user_day", ["duoId", "userId", "day"])
+    .index("user", ["userId"]),
+
+  /**
+   * One row per registered player per finished competitive game against
+   * another registered player. `counted` is false past the daily cap.
+   */
+  matchResults: defineTable({
+    userId: v.id("users"),
+    opponentId: v.id("users"),
+    sessionId: v.id("sessions"),
+    gameId: vGameId,
+    result: v.union(v.literal("win"), v.literal("draw"), v.literal("loss")),
+    points: v.number(),
+    counted: v.boolean(),
+    day: v.string(),
+    month: v.string(),
+    at: v.number(),
+  })
+    .index("user_opponent_day", ["userId", "opponentId", "day"])
+    .index("user_opponent", ["userId", "opponentId", "at"])
+    .index("user", ["userId", "at"])
+    .index("session", ["sessionId"]),
+
+  /** Leaderboard totals per player, period ("all" or "2026-12") and game ("all" or an id). */
+  scores: defineTable({
+    userId: v.id("users"),
+    period: v.string(),
+    gameId: v.string(),
+    points: v.number(),
+    wins: v.number(),
+    draws: v.number(),
+    losses: v.number(),
+    /** Mirrors "show me on leaderboards" off, or a suspended account. */
+    hidden: v.boolean(),
+  })
+    .index("key", ["userId", "period", "gameId"])
+    .index("user", ["userId"])
+    .index("board", ["period", "gameId", "hidden", "points"]),
+
+  reactions: defineTable({
+    sessionId: v.id("sessions"),
+    userId: v.id("users"),
+    seat: vSeat,
+    sticker: vReactionSticker,
+    at: v.number(),
+  })
+    .index("session", ["sessionId", "at"])
+    .index("user", ["userId", "at"]),
+
+  /** Saved moments from a result screen, visible to both players. */
+  highlights: defineTable({
+    sessionId: v.id("sessions"),
+    gameId: vGameId,
+    players: v.array(v.id("users")),
+    savedBy: v.id("users"),
+    title: v.string(),
+    lines: v.array(v.string()),
+    at: v.number(),
+  })
+    .index("session", ["sessionId"])
+    .index("savedBy", ["savedBy", "at"]),
+
+  /** One row per player + highlight so each player can list theirs. */
+  highlightMembers: defineTable({
+    highlightId: v.id("highlights"),
+    userId: v.id("users"),
+    at: v.number(),
+  })
+    .index("user", ["userId", "at"])
+    .index("highlight", ["highlightId"]),
+
+  pushSubscriptions: defineTable({
+    userId: v.id("users"),
+    endpoint: v.string(),
+    p256dh: v.string(),
+    auth: v.string(),
+  })
+    .index("user", ["userId"])
+    .index("endpoint", ["endpoint"]),
 
   /** Extra Word Chain pairs added by the super user ("front porch"). */
   customWords: defineTable({

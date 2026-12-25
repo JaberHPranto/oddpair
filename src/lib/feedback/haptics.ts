@@ -1,3 +1,5 @@
+import { feedbackPrefs } from "./prefs";
+
 /**
  * Haptic feedback via the Vibration API.
  *
@@ -26,7 +28,7 @@ function getVibrate(): VibrateFn | null {
 }
 
 export function vibrate(kind: HapticKind, options: { enabled?: boolean } = {}) {
-  const { enabled = true } = options;
+  const { enabled = feedbackPrefs().haptics } = options;
   const fn = getVibrate();
   if (!(enabled && fn)) {
     return false;

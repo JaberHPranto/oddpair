@@ -4,6 +4,7 @@ import { ConvexAuthProvider } from "@convex-dev/auth/react";
 import { ConvexReactClient } from "convex/react";
 import type { ReactNode } from "react";
 import { GuestClaimer } from "@/features/accounts/guest-claimer";
+import { SettingsSync } from "@/features/accounts/settings-sync";
 
 const convexUrl = process.env.NEXT_PUBLIC_CONVEX_URL;
 const client = convexUrl ? new ConvexReactClient(convexUrl) : null;
@@ -23,6 +24,7 @@ export function ConvexClientProvider({ children }: { children: ReactNode }) {
   return (
     <ConvexAuthProvider client={client}>
       <GuestClaimer />
+      <SettingsSync />
       {children}
     </ConvexAuthProvider>
   );

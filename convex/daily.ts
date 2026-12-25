@@ -5,6 +5,7 @@ import { containsProfanity } from "../src/lib/moderation/profanity";
 import type { Doc, Id } from "./_generated/dataModel";
 import type { QueryCtx } from "./_generated/server";
 import { mutation, query } from "./_generated/server";
+import { notifyUser } from "./lib/notify";
 import {
   getViewer,
   requireOnboardedPlayer,
@@ -96,6 +97,15 @@ export const answer = mutation({
       userId: user._id,
       text: clean,
     });
+    const duo = await ctx.db.get(duoId);
+    if (duo) {
+      await notifyUser(ctx, {
+        userId: partnerOf(duo, user._id),
+        kind: "daily",
+        body: `@${user.username} answered today's question`,
+        url: `/daily/${duoId}`,
+      });
+    }
   },
 });
 

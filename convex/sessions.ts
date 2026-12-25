@@ -8,6 +8,7 @@ import { internal } from "./_generated/api";
 import type { Doc } from "./_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
 import { internalMutation, mutation, query } from "./_generated/server";
+import { nameOf, notifyTurn, notifyUser } from "./lib/notify";
 import {
   ASYNC_TURN_TTL,
   CHALLENGE_TTL,
@@ -220,6 +221,14 @@ export const create = mutation({
       expiresAt: now + ttl,
     });
     await ctx.scheduler.runAt(now + ttl, internal.invites.expire, { inviteId });
+    if (args.challengeUserId) {
+      await notifyUser(ctx, {
+        userId: args.challengeUserId,
+        kind: "challenge",
+        body: `@${host.username} challenged you to ${meta.name}`,
+        url: "/play",
+      });
+    }
     return { sessionId, code };
   },
 });
@@ -403,6 +412,7 @@ export const move = mutation({
         lastMoveAt: now,
       });
       await scheduleTurnTimeout(ctx, session, step);
+      await notifyTurn(ctx, session, user._id, engine.turn(result.state));
       return { roundOver: false, matchOver: false };
     }
 
@@ -503,6 +513,18 @@ export const rematch = mutation({
       roundState: together ? initRound(base) : undefined,
     });
     await ctx.db.patch(session._id, { rematchId });
+    const askedId = otherSeat(requester) === 0 ? session.seat0 : session.seat1;
+    if (!together && askedId) {
+      const asker = await ctx.db.get(
+        requester === 0 ? session.seat0 : (session.seat1 ?? session.seat0)
+      );
+      await notifyUser(ctx, {
+        userId: askedId,
+        kind: "rematch",
+        sessionId: rematchId,
+        body: `${nameOf(asker)} wants a rematch`,
+      });
+    }
     if (!together) {
       await ctx.scheduler.runAfter(
         CHALLENGE_TTL,
@@ -588,5 +610,46 @@ export const timeoutTurn = internalMutation({
       return;
     }
     await finishSession(ctx, session, otherSeat(late), "timeout");
+  },
+});
+
+/**
+ * Everything needed to replay a finished game in the browser: the seed,
+ * config and move log. The client re-runs the shared engine step by step.
+ */
+export const replay = query({
+  args: { sessionId: v.id("sessions") },
+  handler: async (ctx, { sessionId }) => {
+    const { session, seats } = await requireSessionPlayer(ctx, sessionId);
+    if (session.status !== "finished") {
+      throw new ConvexError({ code: "NOT_FINISHED" });
+    }
+    const [moves, seat0, seat1] = await Promise.all([
+      ctx.db
+        .query("moves")
+        .withIndex("sessionId_round", (q) => q.eq("sessionId", sessionId))
+        .collect(),
+      ctx.db.get(session.seat0),
+      session.seat1 ? ctx.db.get(session.seat1) : null,
+    ]);
+    return {
+      gameId: session.gameId,
+      mode: session.mode,
+      config: session.config,
+      seed: session.seed,
+      rounds: session.rounds,
+      winner: session.winner ?? null,
+      mySeat: isTogether(session) ? 0 : (seats[0] ?? 0),
+      players: [
+        seat0 ? toPublicProfile(seat0) : null,
+        seat1 ? toPublicProfile(seat1) : null,
+      ] as const,
+      moves: moves.map(({ round, step, seat, payload }) => ({
+        round,
+        step,
+        seat,
+        payload,
+      })),
+    };
   },
 });

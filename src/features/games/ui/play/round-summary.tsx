@@ -14,7 +14,10 @@ const WORD_CHAIN_END = {
   long: "a chain too long to beat",
 } as const;
 
-function lines(view: SessionView, names: [string, string]): string[] {
+export function summaryLines(
+  view: SessionView,
+  names: [string, string]
+): string[] {
   const { board } = view;
   if (!board) {
     return [];
@@ -78,7 +81,7 @@ export function RoundSummary({
   view: SessionView;
   names: [string, string];
 }) {
-  const text = lines(view, names);
+  const text = summaryLines(view, names);
   if (text.length === 0) {
     return null;
   }

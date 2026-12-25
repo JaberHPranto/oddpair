@@ -1,24 +1,103 @@
 "use client";
 
 import { useAuthActions } from "@convex-dev/auth/react";
+import { useMutation } from "convex/react";
 import { useRouter } from "next/navigation";
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import { hasBackend } from "@/components/providers/convex-provider";
 import { Button } from "@/components/ui/button";
+import { Sheet } from "@/components/ui/sheet";
 import { CharacterAvatar } from "@/features/accounts/character-avatar";
-import { getAvatarCharacter } from "@/features/accounts/characters";
+import {
+  AVATAR_CHARACTERS,
+  getAvatarCharacter,
+} from "@/features/accounts/characters";
 import { useViewer } from "@/features/accounts/use-viewer";
+import { api } from "../../../../convex/_generated/api";
+
+type CharacterId = Parameters<typeof getAvatarCharacter>[0];
+
+function CharacterOption({
+  id,
+  onPick,
+}: {
+  id: CharacterId;
+  onPick: (id: CharacterId) => void;
+}) {
+  const onClick = useCallback(() => onPick(id), [id, onPick]);
+  return (
+    <button
+      aria-label={getAvatarCharacter(id).label}
+      className="flex flex-col items-center gap-1"
+      onClick={onClick}
+      type="button"
+    >
+      <CharacterAvatar id={id} size={64} />
+      <span className="text-[11px] font-extrabold">
+        {getAvatarCharacter(id).label}
+      </span>
+    </button>
+  );
+}
+
+function AvatarButton({ character }: { character: CharacterId }) {
+  const setAvatar = useMutation(api.users.setAvatar);
+  const [open, setOpen] = useState(false);
+  const show = useCallback(() => setOpen(true), []);
+  const hide = useCallback(() => setOpen(false), []);
+  const pick = useCallback(
+    (id: CharacterId) => {
+      setOpen(false);
+      setAvatar({ avatarCharacter: id }).catch(() => undefined);
+    },
+    [setAvatar]
+  );
+  return (
+    <>
+      <button
+        aria-label="Change character"
+        className="relative"
+        onClick={show}
+        type="button"
+      >
+        <CharacterAvatar id={character} size={72} />
+        <span
+          aria-hidden="true"
+          className="border-ink bg-sun absolute -right-1 -bottom-1 rounded-full border-2 px-1.5 text-xs font-extrabold"
+        >
+          ✎
+        </span>
+      </button>
+      <Sheet label="Choose your character" onClose={hide} open={open}>
+        <span className="text-xs font-extrabold tracking-[0.15em]">
+          CHOOSE YOUR CHARACTER
+        </span>
+        <div className="grid grid-cols-4 gap-3">
+          {AVATAR_CHARACTERS.map((option) => (
+            <CharacterOption id={option.id} key={option.id} onPick={pick} />
+          ))}
+        </div>
+      </Sheet>
+    </>
+  );
+}
 
 function Header({
   name,
   character,
+  editable = false,
 }: {
   name: string;
-  character: Parameters<typeof getAvatarCharacter>[0];
+  character: CharacterId;
+  editable?: boolean;
 }) {
   return (
     <header className="flex items-center gap-3">
-      <CharacterAvatar id={character} size={72} />
+      {editable ? (
+        <AvatarButton character={character} />
+      ) : (
+        <CharacterAvatar id={character} size={72} />
+      )}
       <div className="flex flex-1 flex-col">
         <span className="font-heading text-[22px] font-extrabold">{name}</span>
         <span className="text-sm font-semibold">
@@ -39,7 +118,9 @@ function LiveHeader() {
     viewer.kind === "guest"
       ? (viewer.guestNickname ?? "Guest")
       : `@${viewer.username}`;
-  return <Header character={viewer.avatarCharacter ?? "fox"} name={name} />;
+  return (
+    <Header character={viewer.avatarCharacter ?? "fox"} editable name={name} />
+  );
 }
 
 export function ProfileHeader() {

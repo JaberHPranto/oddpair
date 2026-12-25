@@ -72,17 +72,17 @@ Goal: start any game, invite one person, play, see who won.
 - [x] + button sheet: Start a game / Join with code; "Have a code?" link on Home
 - [x] Join with code screen: 6 boxes (no O/0, I/1), paste, scan QR; invalid/expired code errors 🔒 🧪
 - [x] Game setup "Play with" step: your duos (online status) + "Invite someone new"
-- [x] Direct challenges to duos: Home challenge card with Accept / Decline; expire after 24 h (live: 10 min) 🔒 🧪 (push lands in M4)
+- [x] Direct challenges to duos: push + Home challenge card with Accept / Decline; expire after 24 h (live: 10 min) 🔒 🧪
 - [x] Play again / rematch re-challenges the same player with the same settings
 - [x] Duos: created when two logged-in players finish a game together; many duos per user 🧪
 - [x] Mode: Together (one phone) with hand-over screen hiding secrets
 - [x] Mode: Duo live (two phones) via reactive queries 📱
-- [x] Mode: Duo async with 48 h turn expiry via scheduler (turn push lands in M4)
+- [x] Mode: Duo async with 48 h turn expiry via scheduler with turn push
 - [x] Secrets stored server-side only, revealed at game end 🔒 🧪
 - [x] Seeded randomness per session (replayable)
 - [x] Presence heartbeat (online / in session / typing)
 - [x] Live session score on every game screen; series score across rematches ("Best of 3: 2–1") 🧪
-- [x] Screens: Game setup (mode, options, invite), Lobby, Result (winner, round breakdown, rematch); "save highlight" lands in M4
+- [x] Screens: Game setup (mode, options, invite), Lobby, Result (winner, round breakdown, rematch, save highlight)
 - [x] 5-tab bar: Home · Games · New game (raised centre) · Ranks · Profile
 - [x] Favorites: star/pin games per user, drag to reorder
 
@@ -101,22 +101,22 @@ Goal: 9 rule-based launch games playable end to end. Each game = engine + tests 
 - [x] Couple Trivia (curated packs, head-to-head scoring) 🧪
 - [x] Bundled compound list + super-user custom words (`convex/words.ts`; admin UI in M6)
 
-## M4 · Social layer
+## M4 · Social layer ✅
 
 Goal: the parts that make each duo feel like theirs.
 
-- [ ] Reactions: sticker tray (Quick reactions + Duo + Mood packs), pop-over animation + sound + haptic
-- [ ] Reaction rate limit (10 per 30 s) 🔒
-- [ ] Duo page: head-to-head totals, per-game wins, streaks, recent games + replay, highlights, Daily Question journal 🔒
-- [ ] Highlights: "Save this moment" on the result screen (board, drawing, answer, story) 🔒
-- [ ] Global leaderboard (Ranks): registered users only; win 3 / draw 1 / loss 0; leaving early = loss 🔒 🧪
-- [ ] Anti-farming: only games where both players are registered count; max 5 counted games per opponent per day 🔒 🧪
-- [ ] Leaderboard views: This month (resets on the 1st) + All time, per-game filter, top 50 + your rank pinned 🧪
-- [ ] "Show me on leaderboards" toggle in Profile
-- [ ] Personal stats across duos on Profile
-- [ ] Web Push (VAPID, Node action): your turn, invite joined, daily question, reactions 📱
-- [ ] Quiet hours per user
-- [ ] Profile & settings: avatar, your duos, stats, sound/haptics/music toggles, leaderboard visibility, export data, delete account, sign out
+- [x] Reactions: sticker tray (Quick reactions + Duo + Mood packs), pop-over animation + sound + haptic
+- [x] Reaction rate limit (10 per 30 s) 🔒
+- [x] Duo page: head-to-head totals, per-game wins, streaks, recent games + replay, highlights, Daily Question journal 🔒
+- [x] Highlights: "Save this moment" on the result screen (board, drawing, answer, story) 🔒
+- [x] Global leaderboard (Ranks): registered users only; win 3 / draw 1 / loss 0; leaving early = loss 🔒 🧪
+- [x] Anti-farming: only games where both players are registered count; max 5 counted games per opponent per day 🔒 🧪
+- [x] Leaderboard views: This month (resets on the 1st) + All time, per-game filter, top 50 + your rank pinned 🧪
+- [x] "Show me on leaderboards" toggle in Profile
+- [x] Personal stats across duos on Profile
+- [x] Web Push (VAPID, Node action): your turn, invite joined, daily question, reactions 📱
+- [x] Quiet hours per user
+- [x] Profile & settings: avatar, your duos, stats, sound/haptics/music toggles, leaderboard visibility, export data, delete account, sign out
 
 ## M5 · Credits & AI
 

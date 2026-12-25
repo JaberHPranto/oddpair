@@ -103,7 +103,11 @@ For **each** game: play once in every supported mode (Together / Duo live / Duo 
 | Couple Trivia           | Pack loads; head-to-head scoring; no answer leak in network tab                   |
 | Word list               | Super user adds a custom word; it's accepted in Word Chain                        |
 
-## M4 · Social layer ⏳
+## M4 · Social layer ✅
+
+**Automated:** `convex/social.test.ts` (3/1/0 points, 5-a-day cap, guests and cooperative games never count, hidden players, duo stats and streaks, reaction rate limit, shared highlights, export + delete), `src/lib/quiet-hours.test.ts`, `src/features/games/replay.test.ts`.
+
+**Setup for push:** `npx web-push generate-vapid-keys`; put the public key in `NEXT_PUBLIC_VAPID_PUBLIC_KEY` (Vercel + `.env.local`) and `VAPID_PUBLIC_KEY`, the private key in `VAPID_PRIVATE_KEY` (Convex).
 
 | #    | Flow                                                     | Expected                                                             |
 | ---- | -------------------------------------------------------- | -------------------------------------------------------------------- |

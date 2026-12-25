@@ -15,13 +15,21 @@ import type * as daily from "../daily.js";
 import type * as duos from "../duos.js";
 import type * as favorites from "../favorites.js";
 import type * as guests from "../guests.js";
+import type * as highlights from "../highlights.js";
 import type * as http from "../http.js";
 import type * as invites from "../invites.js";
+import type * as lib_notify from "../lib/notify.js";
 import type * as lib_play from "../lib/play.js";
+import type * as lib_results from "../lib/results.js";
 import type * as lib_roles from "../lib/roles.js";
 import type * as lib_viewer from "../lib/viewer.js";
 import type * as presence from "../presence.js";
+import type * as push from "../push.js";
+import type * as ranks from "../ranks.js";
+import type * as reactions from "../reactions.js";
 import type * as sessions from "../sessions.js";
+import type * as stats from "../stats.js";
+import type * as subscriptions from "../subscriptions.js";
 import type * as users from "../users.js";
 import type * as words from "../words.js";
 
@@ -40,13 +48,21 @@ import type * as words from "../words.js";
 "duos": typeof duos,
 "favorites": typeof favorites,
 "guests": typeof guests,
+"highlights": typeof highlights,
 "http": typeof http,
 "invites": typeof invites,
+"lib/notify": typeof lib_notify,
 "lib/play": typeof lib_play,
+"lib/results": typeof lib_results,
 "lib/roles": typeof lib_roles,
 "lib/viewer": typeof lib_viewer,
 "presence": typeof presence,
+"push": typeof push,
+"ranks": typeof ranks,
+"reactions": typeof reactions,
 "sessions": typeof sessions,
+"stats": typeof stats,
+"subscriptions": typeof subscriptions,
 "users": typeof users,
 "words": typeof words,
   }>;

@@ -174,7 +174,11 @@ export const codeBreaker: GameEngine<
     if (typeof raw !== "object" || raw === null) {
       return null;
     }
-    const { digits, allowRepeats, maxGuesses } = raw as Record<string, unknown>;
+    const {
+      digits = codeBreakerDefaults.digits,
+      allowRepeats = codeBreakerDefaults.allowRepeats,
+      maxGuesses,
+    } = raw as Record<string, unknown>;
     if (digits !== 3 && digits !== 4 && digits !== 5) {
       return null;
     }

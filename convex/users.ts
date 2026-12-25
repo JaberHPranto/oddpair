@@ -4,7 +4,9 @@ import type { MutationCtx, QueryCtx } from "./_generated/server";
 import { mutation, query } from "./_generated/server";
 import { deleteGuest } from "./guests";
 import { recordOnDuo } from "./lib/play";
+import { syncRankVisibility } from "./lib/results";
 import { getViewer, requirePlayer, requireUser } from "./lib/viewer";
+import type { vSettings } from "./schema";
 import { vAvatarCharacter } from "./schema";
 
 async function isUsernameTaken(
@@ -17,6 +19,14 @@ async function isUsernameTaken(
     .first();
   return existing !== null;
 }
+
+export const DEFAULT_SETTINGS = {
+  sounds: true,
+  music: false,
+  haptics: true,
+  showOnLeaderboard: true,
+  notifications: true,
+};
 
 /**
  * The signed-in user's own view of their account. This is the only query
@@ -38,6 +48,7 @@ export const viewer = query({
       avatarCharacter: user.avatarCharacter ?? null,
       email: user.email ?? null,
       onboarded: Boolean(user.onboardedAt),
+      settings: { ...DEFAULT_SETTINGS, ...user.settings },
     };
   },
 });
@@ -208,5 +219,169 @@ export const claimGuest = mutation({
     );
     await deleteGuest(ctx, guest._id);
     return { moved: updated.length };
+  },
+});
+
+const vSettingsPatch = v.object({
+  sounds: v.optional(v.boolean()),
+  music: v.optional(v.boolean()),
+  haptics: v.optional(v.boolean()),
+  showOnLeaderboard: v.optional(v.boolean()),
+  notifications: v.optional(v.boolean()),
+  quietStart: v.optional(v.union(v.number(), v.null())),
+  quietEnd: v.optional(v.union(v.number(), v.null())),
+  timeZone: v.optional(v.string()),
+});
+
+function validHour(hour: number | null | undefined) {
+  return (
+    hour === null ||
+    hour === undefined ||
+    (Number.isInteger(hour) && hour >= 0 && hour <= 23)
+  );
+}
+
+/** Saves settings to the account so they follow the player across devices. */
+export const updateSettings = mutation({
+  args: { patch: vSettingsPatch },
+  handler: async (ctx, { patch }) => {
+    const user = await requirePlayer(ctx);
+    if (!(validHour(patch.quietStart) && validHour(patch.quietEnd))) {
+      throw new ConvexError({ code: "INVALID_SETTINGS" });
+    }
+    const { quietStart, quietEnd, ...rest } = patch;
+    const next: typeof vSettings.type = {
+      ...DEFAULT_SETTINGS,
+      ...user.settings,
+    };
+    Object.assign(
+      next,
+      Object.fromEntries(
+        Object.entries(rest).filter(([, value]) => value !== undefined)
+      )
+    );
+    if (quietStart !== undefined) {
+      next.quietStart = quietStart ?? undefined;
+    }
+    if (quietEnd !== undefined) {
+      next.quietEnd = quietEnd ?? undefined;
+    }
+    await ctx.db.patch(user._id, { settings: next });
+    if (patch.showOnLeaderboard !== undefined) {
+      await syncRankVisibility(ctx, user._id);
+    }
+    return next;
+  },
+});
+
+export const setAvatar = mutation({
+  args: { avatarCharacter: vAvatarCharacter },
+  handler: async (ctx, { avatarCharacter }) => {
+    const user = await requireUser(ctx);
+    await ctx.db.patch(user._id, { avatarCharacter });
+  },
+});
+
+/** Everything OddPair stores about the caller, as JSON for download. */
+export const exportData = query({
+  args: {},
+  handler: async (ctx) => {
+    const user = await requirePlayer(ctx);
+    const [results, daily, highlights, favorites] = await Promise.all([
+      ctx.db
+        .query("matchResults")
+        .withIndex("user", (q) => q.eq("userId", user._id))
+        .collect(),
+      ctx.db
+        .query("dailyAnswers")
+        .withIndex("user", (q) => q.eq("userId", user._id))
+        .collect(),
+      ctx.db
+        .query("highlightMembers")
+        .withIndex("user", (q) => q.eq("userId", user._id))
+        .collect(),
+      ctx.db
+        .query("favorites")
+        .withIndex("userId", (q) => q.eq("userId", user._id))
+        .unique(),
+    ]);
+    const saved = await Promise.all(
+      highlights.map((member) => ctx.db.get(member.highlightId))
+    );
+    return {
+      exportedAt: new Date().toISOString(),
+      account: {
+        username: user.username,
+        email: user.email,
+        avatarCharacter: user.avatarCharacter,
+        createdAt: new Date(user._creationTime).toISOString(),
+        settings: user.settings ?? null,
+      },
+      favorites: favorites?.gameIds ?? [],
+      results: results.map(({ gameId, result, points, counted, day }) => ({
+        gameId,
+        result,
+        points,
+        counted,
+        day,
+      })),
+      dailyAnswers: daily.map(({ day, text }) => ({ day, text })),
+      highlights: saved
+        .filter(Boolean)
+        .map((row) => ({ title: row?.title, lines: row?.lines, at: row?.at })),
+    };
+  },
+});
+
+/**
+ * Deletes the account and personal data. Past games stay for the other
+ * player but no longer show this player's name.
+ */
+export const deleteAccount = mutation({
+  args: { confirm: v.literal("DELETE") },
+  handler: async (ctx) => {
+    const user = await requirePlayer(ctx);
+    const userId = user._id;
+    const tables = await Promise.all([
+      ctx.db
+        .query("matchResults")
+        .withIndex("user", (q) => q.eq("userId", userId))
+        .collect(),
+      ctx.db
+        .query("scores")
+        .withIndex("user", (q) => q.eq("userId", userId))
+        .collect(),
+      ctx.db
+        .query("favorites")
+        .withIndex("userId", (q) => q.eq("userId", userId))
+        .collect(),
+      ctx.db
+        .query("presence")
+        .withIndex("userId", (q) => q.eq("userId", userId))
+        .collect(),
+      ctx.db
+        .query("pushSubscriptions")
+        .withIndex("user", (q) => q.eq("userId", userId))
+        .collect(),
+      ctx.db
+        .query("highlightMembers")
+        .withIndex("user", (q) => q.eq("userId", userId))
+        .collect(),
+      ctx.db
+        .query("dailyAnswers")
+        .withIndex("user", (q) => q.eq("userId", userId))
+        .collect(),
+      ctx.db
+        .query("duos")
+        .withIndex("userA", (q) => q.eq("userA", userId))
+        .collect(),
+      ctx.db
+        .query("duos")
+        .withIndex("userB", (q) => q.eq("userB", userId))
+        .collect(),
+    ]);
+    await Promise.all(tables.flat().map((row) => ctx.db.delete(row._id)));
+    // Reuses the guest cleanup for auth sessions, tokens, accounts and the user row.
+    await deleteGuest(ctx, userId);
   },
 });
