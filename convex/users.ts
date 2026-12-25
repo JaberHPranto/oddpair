@@ -47,6 +47,7 @@ export const viewer = query({
       username: user.username ?? null,
       guestNickname: user.guestNickname ?? null,
       avatarCharacter: user.avatarCharacter ?? null,
+      look: user.look ?? null,
       email: user.email ?? null,
       onboarded: Boolean(user.onboardedAt),
       settings: { ...DEFAULT_SETTINGS, ...user.settings },
@@ -288,24 +289,30 @@ export const exportData = query({
   args: {},
   handler: async (ctx) => {
     const user = await requirePlayer(ctx);
-    const [results, daily, highlights, favorites] = await Promise.all([
-      ctx.db
-        .query("matchResults")
-        .withIndex("user", (q) => q.eq("userId", user._id))
-        .collect(),
-      ctx.db
-        .query("dailyAnswers")
-        .withIndex("user", (q) => q.eq("userId", user._id))
-        .collect(),
-      ctx.db
-        .query("highlightMembers")
-        .withIndex("user", (q) => q.eq("userId", user._id))
-        .collect(),
-      ctx.db
-        .query("favorites")
-        .withIndex("userId", (q) => q.eq("userId", user._id))
-        .unique(),
-    ]);
+    const [results, daily, highlights, favorites, progress] = await Promise.all(
+      [
+        ctx.db
+          .query("matchResults")
+          .withIndex("user", (q) => q.eq("userId", user._id))
+          .collect(),
+        ctx.db
+          .query("dailyAnswers")
+          .withIndex("user", (q) => q.eq("userId", user._id))
+          .collect(),
+        ctx.db
+          .query("highlightMembers")
+          .withIndex("user", (q) => q.eq("userId", user._id))
+          .collect(),
+        ctx.db
+          .query("favorites")
+          .withIndex("userId", (q) => q.eq("userId", user._id))
+          .unique(),
+        ctx.db
+          .query("userProgress")
+          .withIndex("userId", (q) => q.eq("userId", user._id))
+          .unique(),
+      ]
+    );
     const saved = await Promise.all(
       highlights.map((member) => ctx.db.get(member.highlightId))
     );
@@ -315,10 +322,14 @@ export const exportData = query({
         username: user.username,
         email: user.email,
         avatarCharacter: user.avatarCharacter,
+        look: user.look ?? null,
         createdAt: new Date(user._creationTime).toISOString(),
         settings: user.settings ?? null,
       },
       favorites: favorites?.gameIds ?? [],
+      progress: progress
+        ? { games: progress.games, gamesTried: progress.gameIds }
+        : null,
       results: results.map(({ gameId, result, points, counted, day }) => ({
         gameId,
         result,

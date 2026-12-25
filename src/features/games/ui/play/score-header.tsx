@@ -36,6 +36,7 @@ function Side({
         <CharacterAvatar
           className={cn(active && "ring-sun ring-4")}
           id={player.avatarCharacter}
+          look={player.look}
           size={40}
         />
       ) : null}

@@ -40,9 +40,11 @@ import type * as lib_credits from "../lib/credits.js";
 import type * as lib_guest_limit from "../lib/guest-limit.js";
 import type * as lib_notify from "../lib/notify.js";
 import type * as lib_play from "../lib/play.js";
+import type * as lib_progress from "../lib/progress.js";
 import type * as lib_results from "../lib/results.js";
 import type * as lib_roles from "../lib/roles.js";
 import type * as lib_viewer from "../lib/viewer.js";
+import type * as looks from "../looks.js";
 import type * as presence from "../presence.js";
 import type * as push from "../push.js";
 import type * as ranks from "../ranks.js";
@@ -94,9 +96,11 @@ import type * as words from "../words.js";
 "lib/guest-limit": typeof lib_guest_limit,
 "lib/notify": typeof lib_notify,
 "lib/play": typeof lib_play,
+"lib/progress": typeof lib_progress,
 "lib/results": typeof lib_results,
 "lib/roles": typeof lib_roles,
 "lib/viewer": typeof lib_viewer,
+"looks": typeof looks,
 "presence": typeof presence,
 "push": typeof push,
 "ranks": typeof ranks,

@@ -29,7 +29,11 @@ function Live({ duoId }: { duoId: Id<"duos"> }) {
     <div className="flex flex-col gap-4">
       <Card className="flex items-center gap-3 p-4" shadow="lg" tone="sky">
         {stats.partner?.avatarCharacter ? (
-          <CharacterAvatar id={stats.partner.avatarCharacter} size={64} />
+          <CharacterAvatar
+            id={stats.partner.avatarCharacter}
+            look={stats.partner.look}
+            size={64}
+          />
         ) : null}
         <div className="flex flex-1 flex-col">
           <span className="text-xs font-extrabold tracking-[0.15em]">

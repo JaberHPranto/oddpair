@@ -62,6 +62,7 @@ export function toPublicProfile(user: Doc<"users">) {
       ? (user.guestNickname ?? "Guest")
       : (user.username ?? null),
     avatarCharacter: user.avatarCharacter ?? null,
+    look: user.look ?? null,
   };
 }
 

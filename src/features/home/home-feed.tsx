@@ -50,7 +50,11 @@ function ChallengeCard({ challenge }: { challenge: Challenge }) {
     <Card className="relative flex flex-col gap-3 p-4" shadow="lg" tone="sky">
       <div className="flex items-center gap-3">
         {challenge.from?.avatarCharacter ? (
-          <CharacterAvatar id={challenge.from.avatarCharacter} size={48} />
+          <CharacterAvatar
+            id={challenge.from.avatarCharacter}
+            look={challenge.from.look}
+            size={48}
+          />
         ) : null}
         <div className="flex flex-col">
           <span className="text-[11px] font-extrabold tracking-[0.15em]">

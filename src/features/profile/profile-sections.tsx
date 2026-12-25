@@ -77,7 +77,11 @@ export function DuoList() {
           key={duo.id}
         >
           {duo.partner?.avatarCharacter ? (
-            <CharacterAvatar id={duo.partner.avatarCharacter} size={40} />
+            <CharacterAvatar
+              id={duo.partner.avatarCharacter}
+              look={duo.partner.look}
+              size={40}
+            />
           ) : null}
           <span className="font-heading flex-1 font-extrabold">
             @{duo.partner?.displayName}

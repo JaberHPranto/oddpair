@@ -210,3 +210,40 @@ describe("share pages", () => {
     expect(await h.t.query(api.shares.get, { publicId })).toBeNull();
   });
 });
+
+describe("looks", () => {
+  it("counts finished games and unlocks by progress", async () => {
+    const h = setup();
+    const [a, b] = await Promise.all([h.player("pranto"), h.player("rizu")]);
+    const before = await h.as(a).query(api.looks.mine, {});
+    expect(before?.progress.games).toBe(0);
+    await expect(
+      h.as(a).mutation(api.looks.set, {
+        look: { pattern: "dots", accessory: "none" },
+      })
+    ).rejects.toThrow("Dots unlocks when you finish 1 game");
+
+    await playAndLose(h, a, b);
+    await playAndLose(h, a, b, "this-or-that");
+    const after = await h.as(a).query(api.looks.mine, {});
+    expect(after?.progress).toMatchObject({
+      games: 2,
+      distinctGames: 2,
+      partners: 1,
+    });
+    await h.as(a).mutation(api.looks.set, {
+      look: { pattern: "dots", accessory: "none" },
+    });
+    const board = await h.as(b).query(api.ranks.board, { period: "all" });
+    const me = board.entries.find(
+      (entry) => entry.player?.displayName === "pranto"
+    );
+    expect(me?.player?.look).toEqual({ pattern: "dots", accessory: "none" });
+  });
+
+  it("returns nothing for guests", async () => {
+    const h = setup();
+    const g = await h.guest();
+    expect(await h.as(g).query(api.looks.mine, {})).toBeNull();
+  });
+});

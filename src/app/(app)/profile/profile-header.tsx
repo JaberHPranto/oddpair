@@ -12,6 +12,7 @@ import {
   AVATAR_CHARACTERS,
   getAvatarCharacter,
 } from "@/features/accounts/characters";
+import type { Look } from "@/features/accounts/looks";
 import { useViewer } from "@/features/accounts/use-viewer";
 import { api } from "../../../../convex/_generated/api";
 
@@ -40,7 +41,13 @@ function CharacterOption({
   );
 }
 
-function AvatarButton({ character }: { character: CharacterId }) {
+function AvatarButton({
+  character,
+  look,
+}: {
+  character: CharacterId;
+  look?: Look | null;
+}) {
   const setAvatar = useMutation(api.users.setAvatar);
   const [open, setOpen] = useState(false);
   const show = useCallback(() => setOpen(true), []);
@@ -60,7 +67,7 @@ function AvatarButton({ character }: { character: CharacterId }) {
         onClick={show}
         type="button"
       >
-        <CharacterAvatar id={character} size={72} />
+        <CharacterAvatar id={character} look={look} size={72} />
         <span
           aria-hidden="true"
           className="border-ink bg-sun absolute -right-1 -bottom-1 rounded-full border-2 px-1.5 text-xs font-extrabold"
@@ -85,18 +92,20 @@ function AvatarButton({ character }: { character: CharacterId }) {
 function Header({
   name,
   character,
+  look,
   editable = false,
 }: {
   name: string;
   character: CharacterId;
+  look?: Look | null;
   editable?: boolean;
 }) {
   return (
     <header className="flex items-center gap-3">
       {editable ? (
-        <AvatarButton character={character} />
+        <AvatarButton character={character} look={look} />
       ) : (
-        <CharacterAvatar id={character} size={72} />
+        <CharacterAvatar id={character} look={look} size={72} />
       )}
       <div className="flex flex-1 flex-col">
         <h1 className="font-heading text-[22px] font-extrabold">{name}</h1>
@@ -119,7 +128,12 @@ function LiveHeader() {
       ? (viewer.guestNickname ?? "Guest")
       : `@${viewer.username}`;
   return (
-    <Header character={viewer.avatarCharacter ?? "fox"} editable name={name} />
+    <Header
+      character={viewer.avatarCharacter ?? "fox"}
+      editable
+      look={viewer.look}
+      name={name}
+    />
   );
 }
 

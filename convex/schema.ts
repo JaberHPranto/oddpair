@@ -2,11 +2,17 @@ import { authTables } from "@convex-dev/auth/server";
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 import { AVATAR_CHARACTER_IDS } from "../src/features/accounts/characters";
+import { ACCESSORY_IDS, PATTERN_IDS } from "../src/features/accounts/looks";
 import { GAME_IDS, GAME_MODES } from "../src/features/games/catalog";
 
 export const vAvatarCharacter = v.union(
   ...AVATAR_CHARACTER_IDS.map((id) => v.literal(id))
 );
+
+export const vLook = v.object({
+  pattern: v.union(...PATTERN_IDS.map((id) => v.literal(id))),
+  accessory: v.union(...ACCESSORY_IDS.map((id) => v.literal(id))),
+});
 
 export const vRole = v.union(
   v.literal("superuser"),
@@ -56,6 +62,8 @@ export default defineSchema({
     username: v.optional(v.string()),
     usernameLower: v.optional(v.string()),
     avatarCharacter: v.optional(vAvatarCharacter),
+    /** Unlockable avatar pattern and accessory. */
+    look: v.optional(vLook),
     guestNickname: v.optional(v.string()),
     ageConfirmedAt: v.optional(v.number()),
     termsAcceptedAt: v.optional(v.number()),
@@ -397,6 +405,13 @@ export default defineSchema({
     detail: v.optional(v.string()),
     at: v.number(),
   }).index("at", ["at"]),
+
+  /** Games finished per registered player, for avatar unlocks. */
+  userProgress: defineTable({
+    userId: v.id("users"),
+    games: v.number(),
+    gameIds: v.array(v.string()),
+  }).index("userId", ["userId"]),
 
   /** New guest accounts per hour, to cap scripted anonymous sign-ups. */
   guestSignups: defineTable({

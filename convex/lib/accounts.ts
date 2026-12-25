@@ -37,6 +37,10 @@ export async function deleteUserData(ctx: MutationCtx, userId: Id<"users">) {
       .withIndex("user", (q) => q.eq("userId", userId))
       .collect(),
     ctx.db
+      .query("userProgress")
+      .withIndex("userId", (q) => q.eq("userId", userId))
+      .collect(),
+    ctx.db
       .query("duos")
       .withIndex("userA", (q) => q.eq("userA", userId))
       .collect(),

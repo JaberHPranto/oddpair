@@ -92,7 +92,11 @@ function Board({ period, gameId }: { period: Period; gameId: string }) {
               {MEDALS[entry.rank - 1] ?? entry.rank}
             </span>
             {entry.player?.avatarCharacter ? (
-              <CharacterAvatar id={entry.player.avatarCharacter} size={38} />
+              <CharacterAvatar
+                id={entry.player.avatarCharacter}
+                look={entry.player.look}
+                size={38}
+              />
             ) : null}
             <span className="font-heading min-w-0 flex-1 truncate font-extrabold">
               @{entry.player?.displayName}

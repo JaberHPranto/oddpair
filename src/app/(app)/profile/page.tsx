@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { CreditsCard } from "@/features/credits/credits-card";
+import { LooksCard } from "@/features/profile/looks-card";
 import { ProfileData, ProfileExtras } from "@/features/profile/profile-extras";
 import { SettingsCard } from "@/features/profile/settings-card";
 import { ProfileHeader, SignOutButton } from "./profile-header";
@@ -11,6 +12,7 @@ export default function ProfilePage() {
     <div className="flex flex-col gap-4">
       <ProfileHeader />
       <ProfileExtras />
+      <LooksCard />
 
       <CreditsCard />
 

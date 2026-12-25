@@ -52,7 +52,11 @@ function Live() {
               href={`/daily/${duo.duoId}` as Route}
             >
               {duo.partner?.avatarCharacter ? (
-                <CharacterAvatar id={duo.partner.avatarCharacter} size={44} />
+                <CharacterAvatar
+                  id={duo.partner.avatarCharacter}
+                  look={duo.partner.look}
+                  size={44}
+                />
               ) : null}
               <span className="font-heading flex-1 font-extrabold">
                 @{duo.partner?.displayName}

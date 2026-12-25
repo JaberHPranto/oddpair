@@ -207,7 +207,8 @@ Goal: installed on phones and used by real duos.
 - [x] Battleship Hearts
 - [x] Speed Tap / Reflex
 - [x] Sliding Puzzle (with the app's art; photo puzzles wait for photo uploads)
-- [ ] Characters: outfits + milestone unlocks
+- [x] Characters: milestone unlocks (7 patterns, 6 accessories, progress on Profile)
+- [ ] Character outfits: needs your outfit art; slots into the same unlock list in `src/features/accounts/looks.ts`
 - [ ] Memories extras: photo uploads, "On this day", memory export
 - [ ] Paid credit packs (if needed)
 - [ ] Product analytics (invites sent vs joined, duo return rate)

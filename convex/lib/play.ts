@@ -5,6 +5,7 @@ import { getEngine } from "../../src/features/games/registry";
 import { stepRng } from "../../src/features/games/rng";
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
+import { recordProgress } from "./progress";
 import { recordResults } from "./results";
 import { requireUser } from "./viewer";
 
@@ -176,6 +177,7 @@ export async function finishSession(
   });
   await recordOnDuo(ctx, { ...session, status: "finished", winner, rounds });
   await recordResults(ctx, { ...session, status: "finished", winner, rounds });
+  await recordProgress(ctx, session);
 }
 
 /** Closes any open invite for a session (on start, cancel or expiry). */
