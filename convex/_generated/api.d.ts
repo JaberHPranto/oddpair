@@ -47,6 +47,7 @@ import type * as push from "../push.js";
 import type * as ranks from "../ranks.js";
 import type * as reactions from "../reactions.js";
 import type * as sessions from "../sessions.js";
+import type * as shares from "../shares.js";
 import type * as stats from "../stats.js";
 import type * as subscriptions from "../subscriptions.js";
 import type * as users from "../users.js";
@@ -99,6 +100,7 @@ import type * as words from "../words.js";
 "ranks": typeof ranks,
 "reactions": typeof reactions,
 "sessions": typeof sessions,
+"shares": typeof shares,
 "stats": typeof stats,
 "subscriptions": typeof subscriptions,
 "users": typeof users,

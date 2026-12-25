@@ -18,6 +18,7 @@ These need your accounts, so they can't be done from the repo:
 - [ ] Import the repo into Vercel; set `NEXT_PUBLIC_SITE_URL=https://oddpair.vercel.app` and `NEXT_PUBLIC_CONVEX_URL`
 - [ ] Listen to `public/sounds` and say if any sound should change
 - [ ] OpenRouter: create a key with a $5 monthly credit limit, set `OPENROUTER_API_KEY` in Convex, try Story Spark with both default models and pick one (see docs/SETUP.md §6)
+- [ ] Paste an invite link and a shared result into WhatsApp, Messenger, Instagram DMs and X; check the previews
 - [ ] Web Push: `npx web-push generate-vapid-keys`, set the keys (docs/SETUP.md §5)
 
 ## M0 · Foundations
@@ -158,18 +159,18 @@ Goal: run the app without touching code.
 - [x] Feature flags: boolean / percentage, target by role or user
 - [x] Announcements: markdown + image, audience, schedule, pin
 
-## M7 · Public site, SEO & sharing
+## M7 · Public site, SEO & sharing ✅
 
 Goal: people find OddPair, and shared links look great in chat apps.
 
-- [ ] Landing page: hero with fox & rabbit, how it works (pick, invite, play), game list, screenshots, CTA
-- [ ] About, privacy and terms pages
-- [ ] Metadata API on every public route: title, description, canonical, Open Graph, Twitter card
-- [ ] `next/og` preview images for invite links ("Pranto challenged you to Code Breaker")
-- [ ] Share cards `/s/<id>`: public result page + preview image ("Rizu beat Pranto 3–2"), opt-in per game 🔒
-- [ ] `sitemap.xml`, `robots.txt`; app and admin routes `noindex`
-- [ ] Structured data (`WebApplication`) on the landing page
-- [ ] Test previews in WhatsApp, Messenger, Instagram DMs and X 📱
+- [x] Landing page: hero with fox & rabbit, how it works (pick, invite, play), game list, screenshots, CTA
+- [x] About, privacy and terms pages
+- [x] Metadata API on every public route: title, description, canonical, Open Graph, Twitter card
+- [x] `next/og` preview images for invite links ("Pranto challenged you to Code Breaker")
+- [x] Share cards `/s/<id>`: public result page + preview image ("Rizu beat Pranto 3–2"), opt-in per game 🔒
+- [x] `sitemap.xml`, `robots.txt`; app and admin routes `noindex`
+- [x] Structured data (`WebApplication`) on the landing page
+- [ ] Test previews in WhatsApp, Messenger, Instagram DMs and X 📱 (owner task, needs the live site)
 
 ## M8 · PWA polish & launch
 

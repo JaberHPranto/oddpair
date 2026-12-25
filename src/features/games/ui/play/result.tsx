@@ -12,6 +12,7 @@ import { Starburst } from "@/components/ui/starburst";
 import { Sticker } from "@/components/ui/sticker";
 import { UpgradeButton } from "@/features/accounts/upgrade-button";
 import { playSound } from "@/lib/feedback/sound";
+import { absoluteUrl } from "@/lib/site-url";
 import { api } from "../../../../../convex/_generated/api";
 import type { Id } from "../../../../../convex/_generated/dataModel";
 import { RoundSummary, summaryLines } from "./round-summary";
@@ -158,6 +159,58 @@ function SaveMoment({
   );
 }
 
+function ShareResult({
+  view,
+  names,
+}: {
+  view: SessionView;
+  names: [string, string];
+}) {
+  const sessionId = view.id as Id<"sessions">;
+  const shared = useQuery(api.shares.forSession, { sessionId });
+  const create = useMutation(api.shares.create);
+  const remove = useMutation(api.shares.remove);
+  const [note, setNote] = useState<string | null>(null);
+  const share = useCallback(async () => {
+    const publicId =
+      shared?.publicId ??
+      (await create({ sessionId, lines: summaryLines(view, names) }));
+    const url = absoluteUrl(`/s/${publicId}`);
+    if (navigator.share) {
+      await navigator.share({ title: "OddPair", url }).catch(() => undefined);
+    } else {
+      await navigator.clipboard.writeText(url).catch(() => undefined);
+      setNote("Link copied!");
+    }
+  }, [create, names, sessionId, shared?.publicId, view]);
+  const stop = useCallback(async () => {
+    await remove({ sessionId });
+    setNote("Not shared anymore");
+  }, [remove, sessionId]);
+  return (
+    <div className="flex flex-col items-center gap-1">
+      <Button
+        block
+        disabled={shared === undefined}
+        onClick={share}
+        tone="paper"
+      >
+        {shared ? "Share the link again" : "Share result"}
+      </Button>
+      {shared ? (
+        <button
+          className="text-xs font-bold underline"
+          onClick={stop}
+          type="button"
+        >
+          Stop sharing (removes the public page)
+        </button>
+      ) : null}
+      {note ? <span className="text-sm font-bold">{note}</span> : null}
+    </div>
+  );
+}
+
 /** Sessions whose result sound already played (survives re-renders). */
 const cheered = new Set<string>();
 
@@ -227,6 +280,7 @@ export function Result({
       ) : null}
 
       {isGuest ? null : <SaveMoment names={names} view={view} />}
+      <ShareResult names={names} view={view} />
       <RematchArea view={view} />
       {isGuest ? <UpgradeButton /> : null}
       <Link

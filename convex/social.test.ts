@@ -191,3 +191,22 @@ describe("account", () => {
     expect(await h.as(b).query(api.duos.mine, {})).toHaveLength(0);
   });
 });
+
+describe("share pages", () => {
+  it("creates a public page with only public names, and removing it hides it", async () => {
+    const h = setup();
+    const [a, b] = await Promise.all([h.player("pranto"), h.player("rizu")]);
+    const sessionId = await playAndLose(h, a, b);
+    const publicId = await h
+      .as(b)
+      .mutation(api.shares.create, { sessionId, lines: ["Close one"] });
+    const page = await h.t.query(api.shares.get, { publicId });
+    expect(page).toMatchObject({
+      title: "rizu beat pranto",
+      names: ["pranto", "rizu"],
+    });
+    expect(JSON.stringify(page)).not.toContain("@example.com");
+    await h.as(a).mutation(api.shares.remove, { sessionId });
+    expect(await h.t.query(api.shares.get, { publicId })).toBeNull();
+  });
+});

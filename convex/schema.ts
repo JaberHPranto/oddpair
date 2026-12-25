@@ -347,6 +347,22 @@ export default defineSchema({
     at: v.number(),
   }).index("status", ["status", "at"]),
 
+  /** Public result pages (`/s/<publicId>`), created only when a player shares. */
+  shares: defineTable({
+    publicId: v.string(),
+    sessionId: v.id("sessions"),
+    createdBy: v.id("users"),
+    gameId: vGameId,
+    title: v.string(),
+    names: v.array(v.string()),
+    characters: v.array(v.string()),
+    score: v.optional(v.string()),
+    lines: v.array(v.string()),
+    at: v.number(),
+  })
+    .index("publicId", ["publicId"])
+    .index("session", ["sessionId"]),
+
   /** Previous values of `appConfig` keys, for rollback. */
   configHistory: defineTable({
     key: v.string(),

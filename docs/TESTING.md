@@ -158,7 +158,9 @@ Open `/admin` signed in as the `SUPER_USER_EMAIL` account.
 | 6.8 | Import questions from CSV          | Questions appear with tags                           |
 | 6.9 | Schedule an announcement           | Shows at the set time to the chosen audience         |
 
-## M7 · Public site, SEO & sharing ⏳
+## M7 · Public site, SEO & sharing ✅
+
+**Automated:** share pages in `convex/social.test.ts` (public names only, removable). Preview images are rendered by `src/lib/og.tsx`; open `/opengraph-image`, `/j/<code>/opengraph-image` and `/s/<id>/opengraph-image` to see them.
 
 | #   | Flow                                                                    | Expected                                                                 |
 | --- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------ |

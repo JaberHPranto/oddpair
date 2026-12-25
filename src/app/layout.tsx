@@ -20,9 +20,6 @@ export const metadata: Metadata = {
     type: "website",
     siteName: "OddPair",
     description: DESCRIPTION,
-    images: [
-      { url: "/art/banner-highfive.webp", alt: "Fox and rabbit high-fiving" },
-    ],
   },
   twitter: { card: "summary_large_image" },
 };
