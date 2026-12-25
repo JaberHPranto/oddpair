@@ -195,15 +195,15 @@ Goal: installed on phones and used by real duos.
 
 ## Phase 2 · More games & depth
 
-- [ ] Secret Word Duel
-- [ ] First & Last
-- [ ] Hangman Duo
+- [x] Secret Word Duel
+- [x] First & Last
+- [x] Hangman Duo
 - [ ] Truth or Dare: Couples (sweet + funny deck)
 - [ ] Love Language Quiz
 - [ ] Doodle Guess (canvas + stroke sync)
 - [ ] Draw Together
-- [ ] Connect Four
-- [ ] Dots and Boxes
+- [x] Connect Four
+- [x] Dots and Boxes
 - [ ] Battleship Hearts
 - [ ] Speed Tap / Reflex
 - [ ] Sliding / Jigsaw Photo Puzzle
