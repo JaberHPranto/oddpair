@@ -200,13 +200,13 @@ Goal: installed on phones and used by real duos.
 - [x] Hangman Duo
 - [x] Truth or Dare: Couples (sweet + funny deck)
 - [x] Love Language Quiz
-- [ ] Doodle Guess (canvas + stroke sync)
-- [ ] Draw Together
+- [x] Doodle Guess (canvas + stroke sync)
+- [x] Draw Together
 - [x] Connect Four
 - [x] Dots and Boxes
 - [x] Battleship Hearts
 - [x] Speed Tap / Reflex
-- [ ] Sliding / Jigsaw Photo Puzzle
+- [x] Sliding Puzzle (with the app's art; photo puzzles wait for photo uploads)
 - [ ] Characters: outfits + milestone unlocks
 - [ ] Memories extras: photo uploads, "On this day", memory export
 - [ ] Paid credit packs (if needed)

@@ -3,7 +3,16 @@ import { expect, test as it, test } from "@playwright/test";
 
 const PUBLIC_PAGES = ["/", "/about", "/terms", "/privacy", "/sign-in"];
 const APP_PAGES = ["/play", "/games", "/ranks", "/profile", "/join"];
-const LOCAL_PAGES = ["/offline", "/local/memory-match", "/local/code-breaker"];
+const LOCAL_PAGES = [
+  "/offline",
+  "/local/memory-match",
+  "/local/code-breaker",
+  "/local/connect-four",
+  "/local/dots-boxes",
+  "/local/sliding-puzzle",
+  "/local/draw-together",
+  "/local/truth-dare",
+];
 
 test.describe("pages", () => {
   for (const path of [...PUBLIC_PAGES, ...APP_PAGES, ...LOCAL_PAGES]) {

@@ -4,7 +4,9 @@ import type { GameId } from "../catalog";
 import { CodeBreakerBoard } from "../code-breaker/board";
 import { ConnectFourBoard } from "../connect-four/board";
 import { CrazyEightsBoard } from "../crazy-eights/board";
+import { DoodleGuessBoard } from "../doodle-guess/board";
 import { DotsBoxesBoard } from "../dots-boxes/board";
+import { DrawTogetherBoard } from "../draw-together/board";
 import { FirstLastBoard } from "../first-last/board";
 import { HangmanDuoBoard } from "../hangman-duo/board";
 import { HigherLowerBoard } from "../higher-lower/board";
@@ -12,6 +14,7 @@ import { KnowMeBoard } from "../know-me/board";
 import { LoveLanguageBoard } from "../love-language/board";
 import { MemoryMatchBoard } from "../memory-match/board";
 import { SecretWordBoard } from "../secret-word/board";
+import { SlidingPuzzleBoard } from "../sliding-puzzle/board";
 import { SpeedTapBoard } from "../speed-tap/board";
 import { StorySparkBoard } from "../story-spark/board";
 import { TruthDareBoard } from "../truth-dare/board";
@@ -39,4 +42,7 @@ export const BOARDS: Partial<Record<GameId, ComponentType<BoardProps>>> = {
   "speed-tap": SpeedTapBoard,
   "truth-dare": TruthDareBoard,
   "love-language": LoveLanguageBoard,
+  "doodle-guess": DoodleGuessBoard,
+  "draw-together": DrawTogetherBoard,
+  "sliding-puzzle": SlidingPuzzleBoard,
 };

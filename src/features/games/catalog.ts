@@ -562,6 +562,86 @@ export const GAMES = [
     competitive: false,
     usesAi: false,
   },
+  {
+    id: "doodle-guess",
+    name: "Doodle Guess",
+    tagline: "Draw it, they guess it",
+    howTo:
+      "One of you gets a secret word and draws it. The other has a few tries to guess. Wrong guess? The artist can add more. Swap each round.",
+    category: "couple",
+    tone: "sun",
+    sticker: "duo-laugh",
+    minutes: 5,
+    modes: GAME_MODES,
+    options: [
+      {
+        key: "tries",
+        label: "Guesses",
+        kind: "choice",
+        choices: [
+          { value: 3, label: "3" },
+          { value: 5, label: "5" },
+        ],
+      },
+    ],
+    playable: true,
+    competitive: false,
+    usesAi: false,
+  },
+  {
+    id: "draw-together",
+    name: "Draw Together",
+    tagline: "One canvas, two pens",
+    howTo:
+      "Get a silly prompt and draw it together on one canvas, at the same time. Tap finished when you're both happy with it.",
+    category: "couple",
+    tone: "tangerine",
+    sticker: "duo-cozy",
+    minutes: 5,
+    modes: ["together", "live"],
+    options: [],
+    hiddenInfo: false,
+    playable: true,
+    competitive: false,
+    usesAi: false,
+  },
+  {
+    id: "sliding-puzzle",
+    name: "Sliding Puzzle",
+    tagline: "Fix the picture in fewer moves",
+    howTo:
+      "You both get the same scrambled picture. Slide tiles into the gap to put it back together. Fewest moves wins.",
+    category: "puzzle",
+    tone: "mint",
+    sticker: "duo-thinking",
+    minutes: 6,
+    modes: GAME_MODES,
+    options: [
+      {
+        key: "size",
+        label: "Size",
+        kind: "choice",
+        choices: [
+          { value: 3, label: "3×3" },
+          { value: 4, label: "4×4" },
+        ],
+      },
+      {
+        key: "picture",
+        label: "Picture",
+        kind: "choice",
+        choices: [
+          { value: "highfive", label: "High five" },
+          { value: "faceoff", label: "Face-off" },
+          { value: "cozy", label: "Cosy" },
+        ],
+      },
+    ],
+    hiddenInfo: false,
+    playable: true,
+    competitive: true,
+    usesAi: false,
+  },
 ] as const satisfies readonly GameMeta[];
 
 export type GameId = (typeof GAMES)[number]["id"];
