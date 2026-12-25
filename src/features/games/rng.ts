@@ -12,7 +12,7 @@ export interface Rng {
 }
 
 /** Hashes any string (session id, seed + move number) to a 32-bit seed. */
-function hashSeed(input: string): number {
+export function hashSeed(input: string): number {
   let hash = 2_166_136_261;
   for (let index = 0; index < input.length; index += 1) {
     hash ^= input.charCodeAt(index);

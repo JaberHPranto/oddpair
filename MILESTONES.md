@@ -86,7 +86,7 @@ Goal: start any game, invite one person, play, see who won.
 - [x] 5-tab bar: Home · Games · New game (raised centre) · Ranks · Profile
 - [x] Favorites: star/pin games per user, drag to reorder
 
-## M3 · Phase 1 games (rule-based)
+## M3 · Phase 1 games (rule-based) ✅
 
 Goal: 9 rule-based launch games playable end to end. Each game = engine + tests + UI + config defaults.
 
@@ -95,7 +95,7 @@ Goal: 9 rule-based launch games playable end to end. Each game = engine + tests 
 - [x] Word Chain (compound/phrase list, accept/challenge, turn timer) 🧪
 - [x] This or That (prompt deck, agreement reveal) 🧪
 - [x] How Well Do You Know Me (answer + guess rounds; Couple: both logged in) 🧪
-- [ ] Daily Question (per duo, one prompt/day, unlock when both answer, journal) 🧪
+- [x] Daily Question (per duo, one prompt/day, unlock when both answer, journal) 🧪
 - [x] Crazy Eights Duo (deck, shedding rules, custom deck art) 🧪
 - [x] Memory Match (board sizes, themed card sets) 🧪
 - [x] Couple Trivia (curated packs, head-to-head scoring) 🧪

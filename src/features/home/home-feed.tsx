@@ -123,6 +123,36 @@ function ActiveRow({ game }: { game: ActiveGame }) {
 }
 
 /** Home: incoming challenges and games in progress, or a nudge to start one. */
+function DailyCard() {
+  const duos = useQuery(api.daily.overview) ?? [];
+  const waiting = duos.filter((duo) => !duo.answered);
+  if (duos.length === 0) {
+    return null;
+  }
+  const unlocked = duos.filter(
+    (duo) => duo.answered && duo.partnerAnswered
+  ).length;
+  return (
+    <Link
+      className="border-ink bg-sun shadow-hard-sm flex items-center gap-3 rounded-[20px] border-3 p-3"
+      href={"/daily" as Route}
+    >
+      <Sticker decorative name="duo-cozy" size={56} />
+      <span className="flex flex-1 flex-col">
+        <span className="font-heading font-extrabold">Daily question</span>
+        <span className="text-sm font-semibold">
+          {waiting.length > 0
+            ? `${waiting.length} waiting for your answer`
+            : `${unlocked} unlocked today`}
+        </span>
+      </span>
+      <span aria-hidden="true" className="font-heading text-xl">
+        →
+      </span>
+    </Link>
+  );
+}
+
 export function HomeFeed() {
   const challenges = useQuery(api.invites.myChallenges) ?? [];
   const active = useQuery(api.sessions.active);
@@ -132,6 +162,8 @@ export function HomeFeed() {
       {challenges.map((challenge) => (
         <ChallengeCard challenge={challenge} key={challenge.id} />
       ))}
+
+      <DailyCard />
 
       {active && active.length > 0 ? (
         <section

@@ -11,6 +11,7 @@
   import type { ApiFromModules, FilterApi, FunctionReference } from "convex/server";
   import type * as auth from "../auth.js";
 import type * as crons from "../crons.js";
+import type * as daily from "../daily.js";
 import type * as duos from "../duos.js";
 import type * as favorites from "../favorites.js";
 import type * as guests from "../guests.js";
@@ -35,6 +36,7 @@ import type * as words from "../words.js";
   declare const fullApi: ApiFromModules<{
     "auth": typeof auth,
 "crons": typeof crons,
+"daily": typeof daily,
 "duos": typeof duos,
 "favorites": typeof favorites,
 "guests": typeof guests,

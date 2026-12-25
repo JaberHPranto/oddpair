@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { TabBar } from "@/components/ui/tab-bar";
 import { AuthGate } from "@/features/accounts/auth-gate";
 
@@ -10,8 +11,11 @@ export const metadata: Metadata = {
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="mx-auto min-h-dvh max-w-[480px] px-[18px] pt-5 pb-28">
-      <AuthGate>{children}</AuthGate>
-      <TabBar />
+      {/* Both read the URL, which dynamic routes only know at request time. */}
+      <Suspense>
+        <AuthGate>{children}</AuthGate>
+        <TabBar />
+      </Suspense>
     </div>
   );
 }

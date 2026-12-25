@@ -84,7 +84,7 @@ Code Breaker is the only playable game so far; use it for every flow below.
 | 2.17 | Games tab → star a game, drag favorites                                                | Pinned on top; order kept after reload and on another device                                    |
 | 2.18 | Guest tries any other game or page                                                     | Only the invited game and rematches are allowed                                                 |
 
-## M3 · Phase 1 games 🚧 (Code Breaker done)
+## M3 · Phase 1 games ✅
 
 **Automated:** each `src/features/games/<id>/engine.test.ts` covers setup, legal/illegal moves, win/draw detection and scoring.
 

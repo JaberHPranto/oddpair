@@ -148,6 +148,16 @@ export default defineSchema({
     gameIds: v.array(vGameId),
   }).index("userId", ["userId"]),
 
+  /** Daily Question answers: one per player per duo per Dhaka day. */
+  dailyAnswers: defineTable({
+    duoId: v.id("duos"),
+    day: v.string(),
+    userId: v.id("users"),
+    text: v.string(),
+  })
+    .index("duo_day", ["duoId", "day"])
+    .index("duo_user_day", ["duoId", "userId", "day"]),
+
   /** Extra Word Chain pairs added by the super user ("front porch"). */
   customWords: defineTable({
     pair: v.string(),
